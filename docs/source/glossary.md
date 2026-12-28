@@ -10,7 +10,7 @@ Terms used consistently throughout this handbook. When a word has multiple indus
 A fiducial marker used on FRC and FTC fields. Cameras detect them to estimate the robot's 3D position relative to a known tag location.
 
 **autonomous** (also: *auto*)
-The first 15 seconds of an FRC match (or 30 seconds in FTC) during which the robot operates without driver input.
+The opening period of a match, when the robot operates without driver input. It was 20 seconds in FRC in 2026 and is 30 seconds in FTC. Check the current game manual.
 
 ---
 

@@ -14,6 +14,14 @@ Welcome\! We hope these guides originally started as a transition from FTC to FR
 3. **Ask questions** — Flag or email anything confusing
 4. **Experiment** — The best learning happens when you break things; try different approaches
 
+## **More Guides**
+
+- [Software Setup](software-setup.md): what to install for 2027, and for older roboRIO robots
+- [GitHub Workflow](github-workflow.md): branches, commits, pull requests, and code review
+- [Autonomous Basics](autonomous-basics.md) and [Choreo Path Planning](choreo.md)
+- [Pre-Competition Checklist](pre-competition-checklist.md)
+- [Team History with Controls](team-history.md)
+
 ## **Tech Stack for the Cyber Coyotes**
 
 - **Language:** Java  
