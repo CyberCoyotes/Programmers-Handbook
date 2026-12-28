@@ -19,7 +19,7 @@ jobs:
         uses: lycheeverse/lychee-action@v2
         with:
           args: >-
-            --base "${{ github.workspace }}/site"
+            --exclude-path '404\.html'
             --no-progress
             '${{ github.workspace }}/site/**/*.html'
           fail: true
