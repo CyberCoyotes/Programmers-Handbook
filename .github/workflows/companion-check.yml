@@ -22,6 +22,15 @@ jobs:
             fi
           }
 
+          check companion/challenges/challenge-1/PitReport.java
+          check companion/challenges/challenge-2/ShotCheck.java
+          check companion/challenges/challenge-3/BatteryDrain.java
+          check companion/challenges/challenge-4/ShotHelper.java
+          check companion/challenges/challenge-5/Hopper.java
+          check companion/challenges/challenge-5/HopperDemo.java
+          check companion/challenges/challenge-6/RollerSubsystem.java
+          check companion/challenges/challenge-6/RollerWithSensorSubsystem.java
+
           check companion/level-1/MatchScorer/MatchScorer.java
 
           check companion/level-2/IntakeSubsystem/IntakeSubsystem.java
@@ -51,3 +60,14 @@ jobs:
           fi
           echo ""
           echo "All companion project files present."
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Compile the pure Java challenge answers
+        run: |
+          for n in 1 2 3 4 5; do
+            javac -d "build/challenge-$n" companion/challenges/challenge-$n/*.java
+          done
