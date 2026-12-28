@@ -31,6 +31,9 @@ theme:
 
 nav:
   - Home: index.md
+  - Getting Started:
+    - Software Setup: software-setup.md
+    - GitHub Workflow: github-workflow.md
   - Learn Java:
     - Level 1: guide-to-java-level-1.md
     - Level 2: guide-to-java-level-2.md
@@ -38,6 +41,12 @@ nav:
     - Level 4: guide-to-java-level-4.md
     - Level 5: guide-to-java-level-5.md
     - Level 6: guide-to-java-level-6.md
+  - Autonomous:
+    - Basics: autonomous-basics.md
+    - Choreo Path Planning: choreo.md
+  - Team:
+    - Pre-Competition Checklist: pre-competition-checklist.md
+    - Team History: team-history.md
   - Glossary: glossary.md
 
 plugins:
@@ -57,6 +66,8 @@ markdown_extensions:
   - pymdownx.snippets
   - admonition
   - pymdownx.details
+  - pymdownx.tasklist:
+      clickable_checkbox: true
   - tables
   - toc:
       permalink: true

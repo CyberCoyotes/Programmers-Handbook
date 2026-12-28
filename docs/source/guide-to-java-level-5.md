@@ -1024,6 +1024,8 @@ public class ElevatorSubsystem extends SubsystemBase {
 
 Choreo is a desktop application for designing robot paths. It exports a `.traj` file that your robot code loads and follows. Unlike hand-coded waypoints, Choreo generates time-parameterized trajectories that respect your robot's kinematic constraints.
 
+This part covers how paths fit into your code. For designing good paths, see [Choreo Path Planning](choreo.md).
+
 ### **Workflow: Design → Export → Deploy → Follow**
 
 **Step 1 — Design in the Choreo app**
@@ -1055,8 +1057,7 @@ src/
 Add the ChoreoLib vendor dependency (vendordep URL from the Choreo docs), then:
 
 ```java
-import choreo.Choreo;
-import choreo.trajectory.SwerveSample;
+import choreo.auto.AutoFactory;
 import edu.wpi.first.wpilibj2.command.Command;
 
 public final class AutonomousCommands {
@@ -1064,25 +1065,16 @@ public final class AutonomousCommands {
     private AutonomousCommands() {}
 
     public static Command followPath(DrivetrainSubsystem drivetrain, String trajName) {
-        var traj = Choreo.loadTrajectory(trajName);
+        // The drivetrain builds one AutoFactory and shares it
+        AutoFactory autoFactory = drivetrain.getAutoFactory();
 
-        return drivetrain
-            // Reset odometry to the trajectory's starting pose
-            .runOnce(() -> drivetrain.resetOdometry(traj.getInitialPose()))
-            .andThen(
-                Choreo.choreoSwerveCommand(
-                    traj,
-                    drivetrain::getPose,             // current pose from odometry
-                    drivetrain.getChoreoController(),// built-in feedback controller
-                    drivetrain::driveRobotRelative,  // chassis speeds → module states
-                    () -> DriverStation.getAlliance()
-                             .orElse(Alliance.Blue) == Alliance.Red,
-                    drivetrain
-                )
-            );
+        return autoFactory.resetOdometry(trajName)          // start from the path's first pose
+            .andThen(autoFactory.trajectoryCmd(trajName));  // then follow the path
     }
 }
 ```
+
+The `AutoFactory` knows how to read the robot's pose, reset it, and follow a path. It also flips paths for the red alliance. The [Choreo guide](choreo.md#the-code-side) shows how to build one, along with event markers and an auto chooser.
 
 **Using it in auto:**
 
