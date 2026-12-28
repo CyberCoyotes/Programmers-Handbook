@@ -14,12 +14,12 @@ FRC students who have completed Level 5 and are ready to add 3D vision to their 
 ```mermaid
 %%{init: {"flowchart": {"rankSpacing": 18, "padding": 8}}}%%
 flowchart LR
-    L1["1<br/>Java<br/>basics"]
-    L2["2<br/>Robot<br/>code"]
-    L3["3<br/>State<br/>machines"]
-    L4["4<br/>Commands"]
-    L5["5<br/>Auto"]
-    L6["6<br/>Vision"]
+    L1["<div style='width:76px'>1<br/>Java<br/>basics</div>"]
+    L2["<div style='width:76px'>2<br/>Robot<br/>code</div>"]
+    L3["<div style='width:76px'>3<br/>State<br/>machines</div>"]
+    L4["<div style='width:76px'>4<br/>Command<br/>based</div>"]
+    L5["<div style='width:76px'>5<br/>Auto<br/>paths</div>"]
+    L6["<div style='width:76px'>6<br/>Field<br/>vision</div>"]
 
     L1 --> L2 --> L3 --> L4 --> L5 --> L6
 
