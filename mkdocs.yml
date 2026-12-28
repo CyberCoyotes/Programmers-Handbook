@@ -34,7 +34,16 @@ nav:
   - Getting Started:
     - Software Setup: software-setup.md
     - GitHub Workflow: github-workflow.md
+  - Challenges:
+    - Start Here: challenges.md
+    - "1: Variables": challenge-1-variables.md
+    - "2: Decisions": challenge-2-decisions.md
+    - "3: Loops": challenge-3-loops.md
+    - "4: Methods": challenge-4-methods.md
+    - "5: Classes": challenge-5-classes.md
+    - "6: First Motor": challenge-6-first-motor.md
   - Learn Java:
+    - Syntax Sheet: java-syntax-sheet.md
     - Level 1: guide-to-java-level-1.md
     - Level 2: guide-to-java-level-2.md
     - Level 3: guide-to-java-level-3.md

@@ -32,6 +32,9 @@ flowchart TD
 3. **Practice with CodingBat** — Short problems build muscle memory  
 4. **Ask questions** — If something doesn't make sense, ask\!
 
+!!! tip "Learn by building"
+    The [Java Challenges](challenges.md) turn this level into six hands-on sessions. Work through them before the capstone, and keep the [Java Syntax Sheet](java-syntax-sheet.md) next to you.
+
 ## **Part 1: Basic Syntax**
 
 These are the building blocks of every Java program.

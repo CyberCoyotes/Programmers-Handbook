@@ -14,6 +14,10 @@ Welcome\! We hope these guides originally started as a transition from FTC to FR
 3. **Ask questions** — Flag or email anything confusing
 4. **Experiment** — The best learning happens when you break things; try different approaches
 
+## **New to Java?**
+
+Start with the [Java Challenges](challenges.md). They are six hands-on sessions that take you from your first variable to a running motor. Keep the [Java Syntax Sheet](java-syntax-sheet.md) open while you work.
+
 ## **More Guides**
 
 - [Software Setup](software-setup.md): what to install for 2027, and for older roboRIO robots

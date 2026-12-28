@@ -6,6 +6,8 @@ Every major code example from the handbook lives here as a standalone source fil
 
 ```
 companion/
+  challenges/challenge-1 to 5/  Pure Java answers for the beginner challenges
+  challenges/challenge-6/       FRC WPILib + CTRE (one motor, one button)
   level-1/MatchScorer/          Pure Java (no hardware)
   level-2/IntakeSubsystem/      FTC SDK (LinearOpMode)
   level-3/CoordinatedRobot/     FTC SDK (multi-subsystem)
@@ -26,4 +28,4 @@ Handbook files reference companion projects with:
 
 - Source files use the package structure they would have inside a real project (`frc.robot.*`, `org.firstinspires.ftc.teamcode.*`).
 - Files are not part of a full Gradle project — they are standalone reference sources. A full deployable project skeleton is a future addition.
-- CI verifies that expected files exist on every push.
+- CI verifies that expected files exist on every push. It also compiles the pure Java challenge answers.
