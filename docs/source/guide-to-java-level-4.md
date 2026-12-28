@@ -10,19 +10,22 @@ High school FRC students transitioning from FTC, or students with Java basics wh
 ## **Your Learning Path**
 
 ```mermaid
-flowchart TD
-    A["LEVEL 1: Java Foundations"]
-    B["LEVEL 2: Java for FTC (if applicable)"]
-    C["LEVEL 3: Advanced FTC Patterns (if applicable)"]
-    D["LEVEL 4: FRC Basics<br/>(You are here)<br/>Transition from FTC → Command-Based"]
-    E["LEVEL 5: Advanced FRC<br/>Commands Deep Dive • Triggers • State Machines"]
+%%{init: {"flowchart": {"rankSpacing": 18, "padding": 8}}}%%
+flowchart LR
+    L1["<div style='width:76px'>1<br/>Java<br/>basics</div>"]
+    L2["<div style='width:76px'>2<br/>Robot<br/>code</div>"]
+    L3["<div style='width:76px'>3<br/>State<br/>machines</div>"]
+    L4["<div style='width:76px'>4<br/>Command<br/>based</div>"]
+    L5["<div style='width:76px'>5<br/>Auto<br/>paths</div>"]
+    L6["<div style='width:76px'>6<br/>Field<br/>vision</div>"]
 
-    A --> D
-    A --> B
-    B --> C
-    C --> D
-    D --> E
+    L1 --> L2 --> L3 --> L4 --> L5 --> L6
+
+    classDef here stroke:#c62828,stroke-width:5px,font-weight:bold
+    class L4 here
 ```
+
+You are at Level 4, outlined in red. If you are not on an FTC team, you can come here straight from Level 1.
 
 ## **The Big Shift: Iterative → Command-Based**
 

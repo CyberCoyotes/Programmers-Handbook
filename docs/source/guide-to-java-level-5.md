@@ -12,14 +12,22 @@ FRC students who understand the basics of Command-Based and want to level up. Th
 ## **Your Learning Path**
 
 ```mermaid
-flowchart TD
-    A["LEVEL 4: FRC Basics<br/>(Subsystems, Commands, Bindings)"]
-    B["LEVEL 5: Advanced FRC Patterns<br/>(You are here)"]
-    C["LEVEL 6: Vision & Field-Relative<br/>(AprilTag pose, odometry fusion)"]
+%%{init: {"flowchart": {"rankSpacing": 18, "padding": 8}}}%%
+flowchart LR
+    L1["<div style='width:76px'>1<br/>Java<br/>basics</div>"]
+    L2["<div style='width:76px'>2<br/>Robot<br/>code</div>"]
+    L3["<div style='width:76px'>3<br/>State<br/>machines</div>"]
+    L4["<div style='width:76px'>4<br/>Command<br/>based</div>"]
+    L5["<div style='width:76px'>5<br/>Auto<br/>paths</div>"]
+    L6["<div style='width:76px'>6<br/>Field<br/>vision</div>"]
 
-    A --> B
-    B --> C
+    L1 --> L2 --> L3 --> L4 --> L5 --> L6
+
+    classDef here stroke:#c62828,stroke-width:5px,font-weight:bold
+    class L5 here
 ```
+
+You are at Level 5, outlined in red.
 
 ## **Part 1: Command Compositions**
 
