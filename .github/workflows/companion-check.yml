@@ -33,12 +33,24 @@ jobs:
 
           check companion/level-1/MatchScorer/MatchScorer.java
 
-          check companion/level-2/IntakeSubsystem/IntakeSubsystem.java
-          check companion/level-2/IntakeSubsystem/IntakeCapstone.java
+          check companion/level-2/IntakeRobot/DriverTeleop.java
+          check companion/level-2/IntakeRobot/IntakeSubsystem.java
+          check companion/level-2/IntakeRobot/Robot.java
+          check companion/level-2/IntakeRobot/ScorePreloadAuto.java
+          check companion/level-2/IntakeRobotFTC/DriverTeleOp.java
+          check companion/level-2/IntakeRobotFTC/IntakeSubsystem.java
+          check companion/level-2/IntakeRobotFTC/Robot.java
+          check companion/level-2/IntakeRobotFTC/ScorePreloadAuto.java
 
-          check companion/level-3/CoordinatedRobot/IntakeSubsystem.java
           check companion/level-3/CoordinatedRobot/ArmSubsystem.java
-          check companion/level-3/CoordinatedRobot/CoordinatedTeleOp.java
+          check companion/level-3/CoordinatedRobot/DriverTeleop.java
+          check companion/level-3/CoordinatedRobot/IntakeSubsystem.java
+          check companion/level-3/CoordinatedRobot/Robot.java
+          check companion/level-3/CoordinatedRobot/ScorePreloadAuto.java
+          check companion/level-3/CoordinatedRobotFTC/ArmSubsystem.java
+          check companion/level-3/CoordinatedRobotFTC/DriverTeleOp.java
+          check companion/level-3/CoordinatedRobotFTC/IntakeSubsystem.java
+          check companion/level-3/CoordinatedRobotFTC/Robot.java
 
           check companion/level-4/CommandIntake/Constants.java
           check companion/level-4/CommandIntake/IntakeSubsystem.java

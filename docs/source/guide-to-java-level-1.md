@@ -787,8 +787,6 @@ Every concept in this level appears again in Level 2 — applied to a real robot
 | Classes and objects | Each mechanism becomes its own class — intake, arm, drivetrain (or in Star Wars terms: hyperdrive, shields, astromech) |
 | Arrays | Storing encoder position targets, autonomous waypoint sequences |
 
-**FTC students:** Continue to **Level 2: Java for FTC** to write your first working robot program.
-
-**FRC students:** Continue to **Level 4: FRC Basics** to jump straight into the command-based framework.
+**FTC and FRC students:** Continue to [Level 2: Robot Code Organization](guide-to-java-level-2.md) to write your first working robot program.
 
 The goal isn't to memorize everything — it's to understand enough to start writing robot code, then learn more as you go.

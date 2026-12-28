@@ -33,7 +33,7 @@ The handbook is built on four rules:
 
 ## 4. The six levels
 
-Levels 1–3 are foundational and currently map to FTC. Levels 4–6 are FRC-focused and assume Levels 1–3 as background. The handbook is designed so that a student progressing through current (2026) FTC, future (post-convergence) FTC, and FRC will all walk the same path.
+Levels 1–3 are foundational and shared by FTC and FRC. Levels 4–6 are FRC-focused and assume Levels 1–3 as background. The handbook is designed so that a student progressing through current (2026) FTC, future (post-convergence) FTC, and FRC will all walk the same path.
 
 ### Level 1 — First Code on a Robot
 **Goal:** Write Java that makes a motor turn, on purpose, and stop on purpose.
@@ -81,13 +81,13 @@ The handbook deliberately does not lock the FTC autonomous toolchain to one fram
 
 ## 5. Ecosystem caveat — the FTC/FRC convergence
 
-As of writing (May 2026), FTC Java and FRC Java use different organizational schemas — different program lifecycle (`OpMode` vs. `TimedRobot`/`Robot`), different hardware abstraction, different patterns for structuring code. This is changing within the next ~12 months as FTC migrates toward the unified WPILib-style ecosystem.
+*Updated December 2026.* Current-season FTC Java and FRC Java use different organizational schemas — different program lifecycle (`OpMode` vs. `TimedRobot`/`Robot`), different hardware abstraction, different patterns for structuring code. FTC teams can compete with Systemcore starting in 2027-28, and the current system stays legal through at least 2030-31. FIRST has not published FTC's code framework that we have found, so handbook pages should not state one as fact.
 
 The handbook handles this in three ways:
 
-- **Levels 1–3** are written with the *concepts* WPILib uses (subsystems-in-spirit, command-shaped methods, pose-shaped sensor wrapping) but with code samples that compile and run on **current (2026) FTC**. Each example is annotated where current FTC syntax will shift after convergence.
-- **Levels 4–6** are written in modern WPILib command-based Java, the same code a converged FTC team will write and what FRC teams write today.
-- **Sidebars labeled "Current FTC (2026)"** show the legacy syntax for any concept that differs, so a student working on a current-season FTC robot can map directly between the two without confusion.
+- **Levels 2–3** are shared by FTC and FRC. The main examples use the WPILib 2027 OpMode framework. FTC and FRC differ in the lines that touch hardware, and each page shows those lines side by side.
+- **Levels 4–6** are written in WPILib command-based Java. They still use 2026 names and need a 2027 update.
+- **A "Current FTC Season" section** in Levels 2 and 3 shows the same robot in the FTC SDK (`LinearOpMode`, `hardwareMap`, `gamepad1`), so a student on a current-season FTC robot has complete code to type.
 
 The intent is that a Level 3 graduate, dropped into either current FTC or post-convergence FTC, can read their team's code and recognize what they see. And a Level 6 graduate has only ever learned the converged ecosystem.
 
@@ -95,8 +95,8 @@ The intent is that a Level 3 graduate, dropped into either current FTC or post-c
 
 Every code sample in the handbook is written against the team's actual hardware. There is no hardware-agnostic abstraction layer in the examples — students should be able to clone, build, and run them on the robots they actually work on.
 
-**Levels 1–3 (FTC):**
-- Motor controllers and motors: **REV Robotics and goBilda, presented side by side.** When the same task has a meaningfully different API in each ecosystem, both versions are shown, with the underlying concept emphasized so the student sees through the syntax.
+**Levels 1–3 (FTC and FRC):**
+- Motors: **CTRE Talon FX on Systemcore in the main examples, FTC SDK motors in the Current FTC Season sections.** Add the A301 once it has a published Java API.
 - Sensors: REV through-bore encoders, built-in IMU, with odometry pods (e.g. goBilda Pinpoint) introduced as the path-feedback mechanism in Level 3.
 - Vision: Limelight 3A.
 
@@ -147,7 +147,7 @@ Each level contains:
 3. **Coach notes woven throughout** — short callouts aimed at the mentor, not the student. Common misconceptions, where students typically get stuck, what to demo on a real robot, when to let a student fail and learn versus when to intervene. Lives in the same document, visually distinct (a callout box style), so a single artifact serves both audiences.
 4. A capstone mini-project that combines the lesson concepts on a realistic robot mechanism.
 5. A reference card listing the classes, methods, and patterns introduced.
-6. Where applicable, a "Current FTC (2026)" sidebar mapping converged-ecosystem syntax to current FTC syntax.
+6. Where applicable, a "Current FTC Season" section mapping WPILib syntax to current FTC syntax.
 7. A short bridge to the next level — what's coming, and why this level prepared the student for it.
 
 ## 10. Out of scope

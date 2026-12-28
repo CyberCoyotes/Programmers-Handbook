@@ -91,7 +91,7 @@ BLine is a newer path planner we have looked at but do not use on a robot: [BLin
 
 ### **What Changes in Your Code**
 
-The Java levels in this handbook were written for 2026. The ideas are the same in 2027, but some names are not. The importer in 2027 VS Code fixes many of these for you.
+Levels 2 and 3 of this handbook use 2027 names. The challenges and Levels 4-6 were written for 2026. The ideas are the same in 2027, but some names are not. The importer in 2027 VS Code fixes many of these for you.
 
 | 2026 | 2027 |
 | :---- | :---- |
@@ -99,6 +99,8 @@ The Java levels in this handbook were written for 2026. The ideas are the same i
 | `SmartDashboard` and `SendableChooser` | Telemetry and Tunables, with `Selectable` as the chooser |
 | Shuffleboard | Removed. Use Elastic or AdvantageScope. |
 | `robotInit()` | The `Robot()` constructor |
+| `teleopInit()` and `teleopExit()` | `teleopStart()` and `teleopEnd()` |
+| `motor.set(0.5)` | `motor.setThrottle(0.5)` |
 | Test mode | Utility mode |
 | `new TalonFX(5)` | `new TalonFX(5, new CANBus(CANPort.CAN_S2))` |
 | Field origin at a corner of the field | Field origin at the **center**, with +X toward the blue alliance wall |

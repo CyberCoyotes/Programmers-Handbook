@@ -178,4 +178,4 @@ Change the binding to use `intakeUntilPieceCommand()`. Predict what happens when
 
     **Finished code:** [`RollerSubsystem.java` and the sensor version](https://github.com/CyberCoyotes/Programmers-Handbook/tree/main/companion/challenges/challenge-6)
 
-**Next:** Finish the [Level 1 capstone](guide-to-java-level-1.md#capstone-matchscorer), then continue to [Level 4](guide-to-java-level-4.md), or to [Level 2](guide-to-java-level-2.md) if you are on an FTC team.
+**Next:** Finish the [Level 1 capstone](guide-to-java-level-1.md#capstone-matchscorer), then continue to [Level 2](guide-to-java-level-2.md).

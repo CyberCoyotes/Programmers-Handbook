@@ -3,7 +3,7 @@
 ## **Who Is This For?**
 
 High school FRC students transitioning from FTC, or students with Java basics who are new to FRC. This guide bridges what you already know into FRC's Command-Based framework.  
-**Prerequisites:** Java basics (Level 1\) and ideally FTC experience (Level 2/3)  
+**Prerequisites:** [Level 2](guide-to-java-level-2.md) and [Level 3](guide-to-java-level-3.md), or experience with subsystems and state machines  
 **Time to Complete:** 1-2 weeks before build season  
 **Reference:** [Glossary](glossary.md)
 
@@ -25,7 +25,10 @@ flowchart LR
     class L4 here
 ```
 
-You are at Level 4, outlined in red. If you are not on an FTC team, you can come here straight from Level 1.
+You are at Level 4, outlined in red.
+
+!!! info "This level uses 2026 code"
+    Levels 2 and 3 use WPILib 2027. This level still uses 2026 names, which match Baby Taz and our 2026 robot. See [What Changes in Your Code](software-setup.md#what-changes-in-your-code) for the differences. Where this page says "FTC," it means `LinearOpMode` code, shown in Level 2 under [Current FTC Season](guide-to-java-level-2.md#current-ftc-season).
 
 ## **The Big Shift: Iterative → Command-Based**
 

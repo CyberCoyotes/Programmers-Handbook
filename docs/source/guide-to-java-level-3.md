@@ -1,13 +1,13 @@
-# **Guide to Java \- Level 3: Advanced FTC Patterns**
+# **Guide to Java \- Level 3: State Machines**
 
 ## **Who Is This For?**
 
-FTC students who have the basics down and want to write cleaner, more reliable code. If you've ever had teleop code that became a tangled mess of if/else statements, this guide is for you.
-
-**Prerequisites:** Level 2: Java for FTC (or equivalent experience)
-
+FTC and FRC students who can write a subsystem and an OpMode, and whose code is starting to tangle. If you've ever added one more `if` and broken two other things, this guide is for you.  
+**Prerequisites:** [Level 2: Robot Code Organization](guide-to-java-level-2.md) (or equivalent experience)  
 **Time to Complete:** 2-3 weeks alongside competition prep  
 **Reference:** [Glossary](glossary.md)
+
+By the end, you'll have an intake and an arm that work together without the driver managing every step.
 
 ---
 
@@ -33,990 +33,804 @@ You are at Level 3, outlined in red.
 
 ---
 
-## **Why This Matters**
+## **Which Robot Are You Using?**
 
-As your robot gets more complex, basic if/else code becomes unmanageable:
+State machines are plain Java, so they are the same in FTC and FRC. Only the hardware lines and the main loop differ.
 
-```java
-// This seemed fine at first...
-if (gamepad1.a && !hasSample && !isScoring && armPosition < 100) {
-    intake.setPower(1.0);
-} else if (hasSample && gamepad1.b && armPosition > 500 && !isMoving) {
-    outtake.setPower(1.0);
-} else if (isScoring && !hasSample && armPosition > 400) {
-    // wait, what state are we in again?
-}
-// 🤯 This is impossible to debug
-```
+| Your robot | What to do |
+| :---- | :---- |
+| 2027 FRC robot (Systemcore) | Use the main examples |
+| This season's FTC robot (Control Hub) | Read Parts 1-5 for the ideas, then use [Current FTC Season](#current-ftc-season) |
+| Baby Taz or another roboRIO robot | Read for the ideas, and use the [name table in Level 2](guide-to-java-level-2.md#same-job-different-names) |
 
-The patterns in this guide solve this problem by giving your code **structure**.
+!!! warning "2027 code is still in beta"
+    These examples were checked against the WPILib `2027.1-1.1-beta` source on December 28, 2026. Names can still change before the final release.
 
 ---
 
-## **Part 1: State Machines**
+## **Part 1: When Booleans Stop Working**
 
-### **What's a State Machine?**
-
-A state machine is a way to organize code where:
-
-1. Your mechanism is always in exactly **one state**  
-2. Each state has **clear behavior**  
-3. **Transitions** between states follow defined rules
-
-Think of it like a flowchart that your code follows.
-
-### **The Problem: Tangled Booleans**
-
-Watch for these warning signs in your code:
+In Level 2, `hasPiece()` answered one question, and that was enough. Now suppose the intake also needs to hold a piece and score it. You might add a boolean for each:
 
 ```java
-// Multiple booleans tracking what's happening
-boolean isIntaking = false;
-boolean hasSample = false;
-boolean isScoring = false;
-boolean isResetting = false;
+private boolean isIntaking = false;
+private boolean isHolding = false;
+private boolean isScoring = false;
+```
 
-// Confusing checks
-if (isIntaking && hasSample) {
-    // Wait, can both be true? What do we do?
-}
+Now every button has to keep all of them in step:
 
-// Logic scattered everywhere
-if (gamepad1.a) {
+```java
+if (robot.driver.getAButton()) {
     isIntaking = true;
-    isScoring = false;  // Don't forget this!
-    isResetting = false; // Or this!
+    isHolding = false;   // don't forget this
+    isScoring = false;   // or this
 }
 ```
 
-When you see this pattern, it's time for a state machine.
+Forget one line, and the intake is holding and scoring at the same time. What should the motor do then? Nobody decided, so the robot will surprise you.
 
-### **The Solution: One State Variable**
+Three booleans can be combined in eight ways. Only four make sense here: the intake is doing one of the three things, or none of them. The other four are bugs waiting to happen.
 
-```java
-// Define all possible states
-public enum IntakeState {
-    IDLE,       // Doing nothing
-    INTAKING,   // Running intake, looking for sample
-    HOLDING,    // Have a sample, waiting
-    SCORING,    // Pushing sample out
-    RESETTING   // Returning to idle position
-}
+**Signs that you need something better:**
 
-// Only ONE variable tracks everything
-private IntakeState currentState = IntakeState.IDLE;
-```
-
-Now your mechanism can only be in one state at a time. No more conflicting booleans\!
-
-### **Complete Example: Intake State Machine**
-
-```java
-@TeleOp(name = "State Machine TeleOp")
-public class StateMachineTeleOp extends LinearOpMode {
-    
-    // --- STATE DEFINITION ---
-    public enum IntakeState {
-        IDLE,
-        INTAKING,
-        HOLDING,
-        SCORING
-    }
-    
-    // --- HARDWARE ---
-    private DcMotor intakeMotor;
-    private DigitalInput beamBreak;  // Sensor to detect sample
-    
-    // --- STATE TRACKING ---
-    private IntakeState currentState = IntakeState.IDLE;
-    
-    @Override
-    public void runOpMode() {
-        // Initialize hardware
-        intakeMotor = hardwareMap.get(DcMotor.class, "intake");
-        beamBreak = hardwareMap.get(DigitalInput.class, "beamBreak");
-        
-        waitForStart();
-        
-        while (opModeIsActive()) {
-            // --- HANDLE INPUT (requests to change state) ---
-            handleInput();
-            
-            // --- RUN CURRENT STATE ---
-            runState();
-            
-            // --- DISPLAY INFO ---
-            telemetry.addData("State", currentState);
-            telemetry.addData("Has Sample", hasSample());
-            telemetry.update();
-        }
-    }
-    
-    private void handleInput() {
-        // A button: Request intake (only works from IDLE)
-        if (gamepad1.a && currentState == IntakeState.IDLE) {
-            currentState = IntakeState.INTAKING;
-        }
-        
-        // B button: Request score (only works from HOLDING)
-        if (gamepad1.b && currentState == IntakeState.HOLDING) {
-            currentState = IntakeState.SCORING;
-        }
-        
-        // X button: Emergency stop (works from any state)
-        if (gamepad1.x) {
-            currentState = IntakeState.IDLE;
-        }
-    }
-    
-    private void runState() {
-        switch (currentState) {
-            case IDLE:
-                intakeMotor.setPower(0);
-                // No automatic transitions from IDLE
-                break;
-                
-            case INTAKING:
-                intakeMotor.setPower(1.0);
-                // Auto-transition when sample detected
-                if (hasSample()) {
-                    currentState = IntakeState.HOLDING;
-                }
-                break;
-                
-            case HOLDING:
-                intakeMotor.setPower(0.1);  // Slight grip to hold sample
-                // If sample falls out, go back to IDLE
-                if (!hasSample()) {
-                    currentState = IntakeState.IDLE;
-                }
-                break;
-                
-            case SCORING:
-                intakeMotor.setPower(-1.0);  // Reverse to eject
-                // Auto-transition when sample is gone
-                if (!hasSample()) {
-                    currentState = IntakeState.IDLE;
-                }
-                break;
-        }
-    }
-    
-    private boolean hasSample() {
-        return !beamBreak.getState();  // Beam breaks are usually active-low
-    }
-}
-```
-
-### **Why This Is Better**
-
-| Before (Booleans) | After (State Machine) |
-| :---- | :---- |
-| Multiple variables to track | One variable |
-| Can get into impossible states | Always in exactly one state |
-| Scattered transition logic | Transitions in one place |
-| Hard to debug | Easy to see current state |
-| Hard to add features | Add a new state, done |
+- Two or more booleans describe what one mechanism is doing
+- Setting one boolean means you must remember to clear another
+- You can't say what the mechanism is doing without reading several variables
 
 !!! note "Coach"
     <!-- category: common student misconception -->
-    **Not everything needs a state machine.** If a button runs a motor forward while held and stops it when released, that is two states and a plain if/else is clearer and shorter. State machines earn their keep when you have three or more modes, automatic sensor-triggered transitions, or when multiple parts of the code need to ask "what is this mechanism currently doing?" Rule of thumb: if you can describe the full behavior in one sentence, an if/else is fine. If drawing the state diagram takes more than sixty seconds, reach for the enum.
+    **Not everything needs a state machine.** If a button runs a motor while it is held, an `if/else` is clearer. Keep `hasPiece()` as a helper too, because it answers a question about the world, not about what the mechanism is doing. Reach for an enum when a mechanism has three or more modes, or when a sensor changes the mode by itself.
 
-### **State Diagram**
+**Try this:** Find a subsystem in your code with two or more booleans. List every combination. Cross out the ones that should never happen.
 
-Visualize your state machine before coding:
+---
 
-```text
-                    ┌─────────────────────────────┐
-                    │                             │
-                    ▼                             │
-              ┌──────────┐                        │
-     ┌───────►│   IDLE   │◄──────────────┐       │
-     │        └────┬─────┘               │       │
-     │             │                     │       │
-     │             │ A button            │       │
-     │             ▼                     │       │
-     │        ┌──────────┐               │       │
-     │        │ INTAKING │───────────────┤       │
-     │        └────┬─────┘  sample lost  │       │
-     │             │                     │       │
-     │             │ sample detected     │       │
-     │             ▼                     │       │
-     │        ┌──────────┐               │       │
-     │        │ HOLDING  │───────────────┘       │
-     │        └────┬─────┘  sample lost          │
-     │             │                             │
-     │             │ B button                    │
-     │             ▼                             │
-     │        ┌──────────┐                       │
-     └────────│ SCORING  │───────────────────────┘
-   X button   └──────────┘  sample ejected
-  (any state)
+## **Part 2: One Variable, One State**
+
+A **state machine** follows three rules:
+
+1. The mechanism is always in exactly **one state**.
+2. Each state has **one clear behavior**.
+3. The mechanism moves between states only for **reasons you chose**.
+
+### **Draw It First**
+
+Here is the intake as a drawing. Each box is a state, and each arrow is a reason to leave it:
+
+```mermaid
+%%{init: {"flowchart": {"rankSpacing": 60, "padding": 8}}}%%
+flowchart LR
+    A["<div style='width:90px'>IDLE</div>"]
+    B["<div style='width:90px'>INTAKING</div>"]
+    C["<div style='width:90px'>HOLDING</div>"]
+    D["<div style='width:90px'>SCORING</div>"]
+
+    A -->|A button| B
+    B -->|piece seen| C
+    C -->|B button| D
+    D -->|piece gone| A
 ```
 
-Draw this BEFORE you write code. It makes everything clearer.
+Two more arrows are left out to keep the drawing simple. Losing the piece takes `HOLDING` back to `IDLE`, and the X button takes any state back to `IDLE`.
 
 !!! note "Coach"
     <!-- category: real-robot demo opportunity -->
-    **Do the diagram on the whiteboard with the team.** Draw the state circles, then ask students: "what makes us leave this state?" Let them answer — they usually know the robot's intended behavior better than they know how to express it in code. The session surfaces mismatches ("wait, can the arm move while we're intaking?") that would have been bugs. Five minutes at the board saves two hours of debugging. This is also a good check for completeness: every state needs at least one exit arrow, or the mechanism is permanently stuck.
+    **Draw this on the whiteboard with the team.** Draw the boxes, then ask, "What makes us leave this state?" Students often know what the robot should do better than they can write it in Java. Check that every state has a way out. A state with no exit is a stuck robot.
+
+### **Write It as an Enum**
+
+An **enum** is a type with a short list of allowed values:
+
+```java
+public enum IntakeState {
+    IDLE,       // motor off
+    INTAKING,   // pulling a piece in
+    HOLDING,    // piece secured, gentle grip
+    SCORING     // pushing the piece out
+}
+
+private IntakeState currentState = IntakeState.IDLE;
+```
+
+One variable replaces three booleans. The intake can't be holding and scoring at once, because `currentState` has room for only one answer.
+
+Call it `IntakeState`, not `State`. When your robot has an intake, an arm, and a shooter, the full name tells you which one you're reading about.
+
+### **Run It with a Switch**
+
+A `switch` picks the code for the current state. This method runs once per loop:
+
+```java
+public void update() {
+    switch (currentState) {
+        case IDLE:
+            motor.setThrottle(0);
+            break;
+
+        case INTAKING:
+            motor.setThrottle(INTAKE_THROTTLE);
+            if (hasPiece()) {
+                currentState = IntakeState.HOLDING;
+            }
+            break;
+
+        // HOLDING and SCORING follow the same pattern
+    }
+}
+```
+
+Each `case` does two jobs: run the motor, then check for a reason to leave. Don't forget `break`. Without it, Java keeps going into the next case.
+
+**Try this:** Write the `HOLDING` and `SCORING` cases yourself. Then compare them with the full class in Part 3.
 
 ---
 
-## **Part 2: Organized Subsystems**
+## **Part 3: Requests In, Sensors Decide**
 
-### **Why Organize?**
-
-As your robot grows, one giant OpMode becomes hard to manage:
+The driver doesn't set the state. The driver **asks**, and the subsystem decides:
 
 ```java
-// Everything in one file = chaos
-public class MessyTeleOp extends LinearOpMode {
-    // 10 motors declared here
-    // 5 servos declared here
-    // 3 sensors declared here
-    // 500 lines of mixed logic
-    // Good luck finding anything!
+public void requestScore() {
+    if (currentState == IntakeState.HOLDING) {
+        currentState = IntakeState.SCORING;
+    }
 }
 ```
 
-### **The Solution: Subsystem Classes**
+If the driver presses score with no piece, nothing happens. The rule lives in one place, so no button and no auto can break it.
 
-Break your robot into logical pieces:
+The move from `INTAKING` to `HOLDING` is stricter still. There is no `requestHolding()`. The only way in is for the sensor to see a piece. **A state should be true about the robot, not a wish.**
 
-```text
-Robot
-├── Drivetrain (4 motors)
-├── Intake (1 motor, 1 sensor)
-├── Arm (1 motor, 1 encoder)
-└── Claw (1 servo)
-```
-
-Each becomes its own class:
-
-??? info "Current FTC (2026)"
-    <!-- category: ecosystem convergence -->
-    **The subsystem pattern is already forward-compatible.** The structure you are about to learn — private hardware fields, a constructor that takes `HardwareMap`, public action methods, an `update()` method called every loop — is exactly the WPILib subsystem pattern. Two things change when you reach Level 4: (1) you write `extends SubsystemBase` instead of a plain class, and (2) `update()` becomes `periodic()`, called automatically by the `CommandScheduler` instead of manually in your loop. Every other design decision transfers unchanged.
-
-### **Example: Intake Subsystem with State Machine**
+Here is the whole class:
 
 ```java
-// Intake.java
-package org.firstinspires.ftc.teamcode.subsystems;
+package frc.robot.subsystems;
 
-import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.DigitalInput;
-import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.ctre.phoenix6.CANBus;
+import com.ctre.phoenix6.hardware.TalonFX;
+import org.wpilib.hardware.bus.CANPort;
+import org.wpilib.hardware.discrete.DigitalInput;
 
-public class Intake {
-    
-    // --- STATES ---
-    public enum State {
-        IDLE,
-        INTAKING,
-        HOLDING,
-        SCORING
+public class IntakeSubsystem {
+
+    public enum IntakeState {
+        IDLE,       // motor off
+        INTAKING,   // pulling a piece in
+        HOLDING,    // piece secured, gentle grip
+        SCORING     // pushing the piece out
     }
-    
-    // --- HARDWARE ---
-    private final DcMotor motor;
-    private final DigitalInput beamBreak;
-    
-    // --- STATE ---
-    private State currentState = State.IDLE;
-    
-    // --- CONSTANTS ---
-    private static final double INTAKE_POWER = 1.0;
-    private static final double HOLD_POWER = 0.1;
-    private static final double SCORE_POWER = -1.0;
-    
-    // --- CONSTRUCTOR ---
-    public Intake(HardwareMap hardwareMap) {
-        motor = hardwareMap.get(DcMotor.class, "intake");
-        beamBreak = hardwareMap.get(DigitalInput.class, "intakeBeam");
-    }
-    
-    // --- CALL THIS EVERY LOOP ---
-    public void update() {
-        switch (currentState) {
-            case IDLE:
-                motor.setPower(0);
-                break;
-                
-            case INTAKING:
-                motor.setPower(INTAKE_POWER);
-                if (hasSample()) {
-                    currentState = State.HOLDING;
-                }
-                break;
-                
-            case HOLDING:
-                motor.setPower(HOLD_POWER);
-                if (!hasSample()) {
-                    currentState = State.IDLE;
-                }
-                break;
-                
-            case SCORING:
-                motor.setPower(SCORE_POWER);
-                if (!hasSample()) {
-                    currentState = State.IDLE;
-                }
-                break;
-        }
-    }
-    
-    // --- STATE REQUESTS ---
+
+    private static final int MOTOR_ID = 20;          // match Tuner X
+    private static final int BEAM_BREAK_PORT = 0;
+    private static final double INTAKE_THROTTLE = 0.5;
+    private static final double HOLD_THROTTLE = 0.05;
+    private static final double SCORE_THROTTLE = -0.5;
+
+    private final CANBus canBus = new CANBus(CANPort.CAN_S2);
+    private final TalonFX motor = new TalonFX(MOTOR_ID, canBus);
+    private final DigitalInput beamBreak = new DigitalInput(BEAM_BREAK_PORT);
+
+    private IntakeState currentState = IntakeState.IDLE;
+
+    // --- Requests: ask for a change ---
     public void requestIntake() {
-        if (currentState == State.IDLE) {
-            currentState = State.INTAKING;
+        if (currentState == IntakeState.IDLE) {
+            currentState = IntakeState.INTAKING;
         }
     }
-    
+
     public void requestScore() {
-        if (currentState == State.HOLDING) {
-            currentState = State.SCORING;
+        if (currentState == IntakeState.HOLDING) {
+            currentState = IntakeState.SCORING;
         }
     }
-    
+
     public void requestIdle() {
-        currentState = State.IDLE;
+        currentState = IntakeState.IDLE;
     }
-    
-    // --- QUERIES ---
-    public State getState() {
+
+    // --- Questions: ask what is happening ---
+    public IntakeState getState() {
         return currentState;
     }
-    
-    public boolean hasSample() {
-        return !beamBreak.getState();
-    }
-    
-    public boolean isHolding() {
-        return currentState == State.HOLDING;
-    }
-}
-```
 
-### **Example: Arm Subsystem**
-
-```java
-// Arm.java
-package org.firstinspires.ftc.teamcode.subsystems;
-
-import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.HardwareMap;
-
-public class Arm {
-    
-    // --- STATES ---
-    public enum State {
-        IDLE,
-        MOVING_TO_TARGET,
-        AT_TARGET
+    public boolean hasPiece() {
+        return !beamBreak.get();  // the sensor reads false when the beam is blocked
     }
-    
-    // --- PRESET POSITIONS ---
-    public enum Position {
-        INTAKE(0),
-        TRAVEL(200),
-        SCORE_LOW(400),
-        SCORE_HIGH(800);
-        
-        public final int ticks;
-        Position(int ticks) {
-            this.ticks = ticks;
-        }
-    }
-    
-    // --- HARDWARE ---
-    private final DcMotor motor;
-    
-    // --- STATE ---
-    private State currentState = State.IDLE;
-    private Position targetPosition = Position.INTAKE;
-    
-    // --- CONSTANTS ---
-    private static final double MOVE_POWER = 0.8;
-    private static final int POSITION_TOLERANCE = 20;  // encoder ticks
-    
-    // --- CONSTRUCTOR ---
-    public Arm(HardwareMap hardwareMap) {
-        motor = hardwareMap.get(DcMotor.class, "arm");
-        motor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        motor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-    }
-    
-    // --- CALL THIS EVERY LOOP ---
+
+    // --- Call once per loop: run the current state ---
     public void update() {
         switch (currentState) {
             case IDLE:
-                motor.setPower(0);
+                motor.setThrottle(0);
                 break;
-                
-            case MOVING_TO_TARGET:
-                // Simple proportional control
-                int error = targetPosition.ticks - motor.getCurrentPosition();
-                
-                if (Math.abs(error) < POSITION_TOLERANCE) {
-                    currentState = State.AT_TARGET;
-                    motor.setPower(0);
-                } else {
-                    double power = Math.signum(error) * MOVE_POWER;
-                    motor.setPower(power);
+
+            case INTAKING:
+                motor.setThrottle(INTAKE_THROTTLE);
+                if (hasPiece()) {
+                    currentState = IntakeState.HOLDING;
                 }
                 break;
-                
-            case AT_TARGET:
-                // Hold position (brake mode handles this)
-                motor.setPower(0);
-                
-                // If we drifted, go back to moving
-                int drift = Math.abs(targetPosition.ticks - motor.getCurrentPosition());
-                if (drift > POSITION_TOLERANCE * 2) {
-                    currentState = State.MOVING_TO_TARGET;
+
+            case HOLDING:
+                motor.setThrottle(HOLD_THROTTLE);
+                if (!hasPiece()) {
+                    currentState = IntakeState.IDLE;  // we dropped it
+                }
+                break;
+
+            case SCORING:
+                motor.setThrottle(SCORE_THROTTLE);
+                if (!hasPiece()) {
+                    currentState = IntakeState.IDLE;
                 }
                 break;
         }
     }
-    
-    // --- STATE REQUESTS ---
-    public void goToPosition(Position position) {
-        targetPosition = position;
-        currentState = State.MOVING_TO_TARGET;
-    }
-    
-    public void stop() {
-        currentState = State.IDLE;
-    }
-    
-    // --- QUERIES ---
-    public State getState() {
-        return currentState;
-    }
-    
-    public Position getTargetPosition() {
-        return targetPosition;
-    }
-    
-    public boolean isAtTarget() {
-        return currentState == State.AT_TARGET;
-    }
-    
-    public int getCurrentTicks() {
-        return motor.getCurrentPosition();
-    }
 }
 ```
 
-### **Clean TeleOp Using Subsystems**
+It has three groups of methods:
+
+| Group | Who calls it | Examples |
+| :---- | :---- | :---- |
+| **Requests** | OpModes | `requestIntake()`, `requestScore()` |
+| **Questions** | Anyone | `getState()`, `hasPiece()` |
+| **Update** | `Robot`, once per loop | `update()` |
+
+### **Who Calls `update()`?**
+
+`Robot` does. WPILib runs `robotPeriodic()` every loop, right after the OpMode's `periodic()`:
 
 ```java
-@TeleOp(name = "Clean TeleOp")
-public class CleanTeleOp extends LinearOpMode {
-    
-    // Subsystems
-    private Intake intake;
-    private Arm arm;
-    
-    @Override
-    public void runOpMode() {
-        // Initialize subsystems
-        intake = new Intake(hardwareMap);
-        arm = new Arm(hardwareMap);
-        
-        waitForStart();
-        
-        while (opModeIsActive()) {
-            // --- HANDLE INPUT ---
-            
-            // Intake controls
-            if (gamepad1.a) {
-                intake.requestIntake();
-            }
-            if (gamepad1.b) {
-                intake.requestScore();
-            }
-            if (gamepad1.x) {
-                intake.requestIdle();
-            }
-            
-            // Arm controls (D-pad for presets)
-            if (gamepad1.dpad_down) {
-                arm.goToPosition(Arm.Position.INTAKE);
-            }
-            if (gamepad1.dpad_left) {
-                arm.goToPosition(Arm.Position.TRAVEL);
-            }
-            if (gamepad1.dpad_up) {
-                arm.goToPosition(Arm.Position.SCORE_HIGH);
-            }
-            if (gamepad1.dpad_right) {
-                arm.goToPosition(Arm.Position.SCORE_LOW);
-            }
-            
-            // --- UPDATE SUBSYSTEMS ---
-            intake.update();
-            arm.update();
-            
-            // --- TELEMETRY ---
-            telemetry.addData("Intake State", intake.getState());
-            telemetry.addData("Has Sample", intake.hasSample());
-            telemetry.addData("Arm State", arm.getState());
-            telemetry.addData("Arm Target", arm.getTargetPosition());
-            telemetry.addData("Arm Position", arm.getCurrentTicks());
-            telemetry.update();
-        }
-    }
+@Override
+public void robotPeriodic() {
+    intake.update();
 }
 ```
 
-Look how clean that is\! Each subsystem manages itself. The OpMode just handles input and calls `update()`.
+So each loop has an order: **the OpMode asks, then the robot acts.** Both teleop and auto get it, and neither has to remember to call it.
 
-??? info "Current FTC (2026)"
-    <!-- category: ecosystem convergence -->
-    **`update()` calls become `periodic()` in WPILib.** In current FTC, you call `intake.update()` and `arm.update()` explicitly at the end of each loop iteration. In FRC — and in the converging FTC ecosystem — one call to `CommandScheduler.getInstance().run()` inside `robotPeriodic()` calls `periodic()` on every registered subsystem and advances every scheduled command. The mental model shifts from "I drive every subsystem" to "I declare what I want; the scheduler drives it." The subsystem code itself barely changes.
+`robotPeriodic()` also runs while the robot is disabled. Motors can't move then, but the state is still remembered. To keep the intake from starting by itself the next time you enable, clear it:
+
+```java
+@Override
+public void disabledStart() {
+    intake.requestIdle();
+}
+```
 
 !!! note "Coach"
     <!-- category: common student misconception -->
-    **Students put logic in the OpMode that belongs in the subsystem.** The tell is a method like `setPower(double)` on the subsystem paired with a big `if/else` block in the OpMode that decides what value to pass. Flip it: the subsystem exposes `intake()`, `hold()`, `stop()` — not `setPower()`. The OpMode sets *desired state*; the subsystem computes hardware output. When this pattern clicks, the OpMode shrinks to a handful of lines and the subsystem becomes independently readable and testable.
+    **"I pressed the button and nothing happened."** Often the request was ignored on purpose. Ask, "What state was it in?" and look at telemetry together. Students begin to see the difference between a broken button and a rule that is doing its job.
+
+**Try this:** Add an `EJECTING` state that pushes a piece out for the driver even when the sensor is broken. Which request starts it? What makes it end?
 
 ---
 
-## **Part 3: State-Based Autonomous**
+## **Part 4: Two Subsystems That Work Together**
 
-### **The Problem: Sleep Chains**
-
-Basic autonomous uses `sleep()` to wait:
+Now add an arm. It has three positions, and each one carries its own encoder value:
 
 ```java
-// Fragile - if anything changes, timings break
-driveForward(0.5);
-sleep(2000);
-stopMotors();
-turnRight(0.5);
-sleep(1000);
-stopMotors();
-// What if the robot hits something? It just keeps going...
+public enum ArmPosition {
+    STOWED(0.0),
+    INTAKE(10.0),
+    SCORE(25.0);
+
+    public final double motorRotations;
+
+    ArmPosition(double motorRotations) {
+        this.motorRotations = motorRotations;
+    }
+}
 ```
 
-### **The Solution: State-Based Auto**
+This is an enum with a constructor, like the ones you wrote in Level 1. `ArmPosition.SCORE.motorRotations` is `25.0`.
+
+The arm doesn't need `MOVING` and `ARRIVED` states. It has one target, and one question:
 
 ```java
-@Autonomous(name = "State-Based Auto")
-public class StateMachineAuto extends LinearOpMode {
-    
-    // --- AUTO STATES ---
-    public enum AutoState {
-        DRIVE_TO_SPIKE,
-        SCORE_SPIKE,
-        DRIVE_TO_BACKDROP,
-        SCORE_BACKDROP,
-        PARK,
+public boolean isAt(ArmPosition position) {
+    double errorRotations = position.motorRotations - getMotorRotations();
+    return Math.abs(errorRotations) < TOLERANCE_ROTATIONS;
+}
+```
+
+Use the simplest thing that works. Here, that's a helper method.
+
+!!! warning "This arm control is simplified"
+    The arm slows down as it gets close to its target, which is the "P" in PID. A real arm also has to fight gravity, which comes in [Level 5](guide-to-java-level-5.md). The position and throttle numbers are examples. Measure your own, start with a low `MAX_THROTTLE`, and keep everyone clear. The arm can move as soon as you enable the robot.
+
+### **Put the Rules in Robot**
+
+The intake shouldn't know about the arm, and the arm shouldn't know about the intake. `Robot` owns both, so the rules that connect them belong there.
+
+**Rule 1: The arm follows the intake.**
+
+```java
+private void coordinateSubsystems() {
+    switch (intake.getState()) {
+        case IDLE:
+            arm.goTo(ArmPosition.STOWED);
+            break;
+        case INTAKING:
+            arm.goTo(ArmPosition.INTAKE);
+            break;
+        case HOLDING:
+        case SCORING:
+            arm.goTo(ArmPosition.SCORE);
+            break;
+    }
+}
+```
+
+`HOLDING` has no `break`, on purpose. It shares the code below it with `SCORING`.
+
+**Rule 2: Score only when the arm is there.**
+
+```java
+public void requestScore() {
+    if (arm.isAt(ArmPosition.SCORE)) {
+        intake.requestScore();
+    }
+}
+```
+
+The driver now needs three buttons, and never has to think about the arm. Press A to collect, B to score, and X to cancel.
+
+!!! note "Coach"
+    <!-- category: let them fail here -->
+    **Let a team practice without Rule 2 first.** Someone will press score while the arm is still rising and drop the piece. Then ask, "What did the robot need to check?" Students who find this rule themselves tend to add the next one without being told.
+
+**Try this:** Write a third rule in plain English for your own robot. Then decide which class it belongs in.
+
+---
+
+## **Part 5: State-Based Autonomous**
+
+In Level 2, your auto used a timer. It ejected for one second whether or not the piece came out. Now your robot knows what is happening, so the auto can wait for the real thing.
+
+An auto is a list of steps, and the robot is always on one of them. That's a state machine too:
+
+```java
+package frc.robot.opmodes;
+
+import frc.robot.Robot;
+import frc.robot.subsystems.IntakeSubsystem.IntakeState;
+import org.wpilib.opmode.Autonomous;
+import org.wpilib.opmode.PeriodicOpMode;
+import org.wpilib.system.Timer;
+
+@Autonomous(name = "Score Preload")
+public class ScorePreloadAuto extends PeriodicOpMode {
+
+    public enum AutoStep {
+        SECURE_PIECE,
+        SCORE_PIECE,
         DONE
     }
-    
-    // --- SUBSYSTEMS ---
-    private Drivetrain drivetrain;
-    private Intake intake;
-    private Arm arm;
-    
-    // --- STATE ---
-    private AutoState currentState = AutoState.DRIVE_TO_SPIKE;
-    
+
+    private static final double TIMEOUT_SECONDS = 5.0;
+
+    private final Robot robot;
+    private final Timer timer = new Timer();
+    private AutoStep currentStep = AutoStep.SECURE_PIECE;
+
+    public ScorePreloadAuto(Robot robot) {
+        this.robot = robot;
+    }
+
     @Override
-    public void runOpMode() {
-        // Initialize
-        drivetrain = new Drivetrain(hardwareMap);
-        intake = new Intake(hardwareMap);
-        arm = new Arm(hardwareMap);
-        
-        waitForStart();
-        
-        while (opModeIsActive() && currentState != AutoState.DONE) {
-            // Run current state
-            switch (currentState) {
-                case DRIVE_TO_SPIKE:
-                    runDriveToSpike();
-                    break;
-                    
-                case SCORE_SPIKE:
-                    runScoreSpike();
-                    break;
-                    
-                case DRIVE_TO_BACKDROP:
-                    runDriveToBackdrop();
-                    break;
-                    
-                case SCORE_BACKDROP:
-                    runScoreBackdrop();
-                    break;
-                    
-                case PARK:
-                    runPark();
-                    break;
-                    
-                case DONE:
-                    // Stop everything
-                    break;
-            }
-            
-            // Update subsystems
-            drivetrain.update();
-            intake.update();
-            arm.update();
-            
-            // Telemetry
-            telemetry.addData("Auto State", currentState);
-            telemetry.update();
-        }
+    public void start() {
+        timer.restart();
     }
-    
-    // --- STATE METHODS ---
-    
-    private void runDriveToSpike() {
-        // Start driving if not already
-        if (!drivetrain.isMoving()) {
-            drivetrain.driveToPosition(24);  // 24 inches forward
+
+    @Override
+    public void periodic() {
+        switch (currentStep) {
+            case SECURE_PIECE:
+                robot.intake.requestIntake();
+                if (robot.intake.getState() == IntakeState.HOLDING) {
+                    currentStep = AutoStep.SCORE_PIECE;
+                }
+                break;
+
+            case SCORE_PIECE:
+                robot.requestScore();  // ignored until the arm arrives
+                if (robot.intake.getState() == IntakeState.IDLE) {
+                    currentStep = AutoStep.DONE;
+                }
+                break;
+
+            case DONE:
+                break;
         }
-        
-        // Transition when arrived
-        if (drivetrain.isAtTarget()) {
-            currentState = AutoState.SCORE_SPIKE;
-        }
-    }
-    
-    private void runScoreSpike() {
-        // Start scoring if not already
-        if (intake.getState() != Intake.State.SCORING) {
-            intake.requestScore();
-        }
-        
-        // Transition when done
-        if (intake.getState() == Intake.State.IDLE && !intake.hasSample()) {
-            currentState = AutoState.DRIVE_TO_BACKDROP;
-        }
-    }
-    
-    private void runDriveToBackdrop() {
-        // Raise arm while driving
-        if (arm.getTargetPosition() != Arm.Position.SCORE_HIGH) {
-            arm.goToPosition(Arm.Position.SCORE_HIGH);
-        }
-        
-        if (!drivetrain.isMoving()) {
-            drivetrain.driveToPosition(36);  // 36 more inches
-        }
-        
-        // Transition when both arrived
-        if (drivetrain.isAtTarget() && arm.isAtTarget()) {
-            currentState = AutoState.SCORE_BACKDROP;
-        }
-    }
-    
-    private void runScoreBackdrop() {
-        intake.requestScore();
-        
-        if (intake.getState() == Intake.State.IDLE) {
-            currentState = AutoState.PARK;
-        }
-    }
-    
-    private void runPark() {
-        // Lower arm for parking
-        if (arm.getTargetPosition() != Arm.Position.INTAKE) {
-            arm.goToPosition(Arm.Position.INTAKE);
-        }
-        
-        if (!drivetrain.isMoving()) {
-            drivetrain.driveToPosition(12);
-        }
-        
-        if (drivetrain.isAtTarget() && arm.isAtTarget()) {
-            currentState = AutoState.DONE;
+
+        // Fallback: if a sensor fails, stop instead of waiting forever
+        if (timer.hasElapsed(TIMEOUT_SECONDS)) {
+            robot.intake.requestIdle();
+            currentStep = AutoStep.DONE;
         }
     }
 }
 ```
 
-### **Why This Is Better**
+Follow it through:
 
-| Sleep-Based Auto | State-Based Auto |
+1. `SECURE_PIECE` asks to intake. The piece is already loaded, so the sensor sees it right away, and the intake moves to `HOLDING`.
+2. `Robot` raises the arm, because the arm follows the intake.
+3. `SCORE_PIECE` asks to score every loop. Rule 2 ignores it until the arm arrives.
+4. When the piece is gone, the intake returns to `IDLE`, and the auto is done.
+
+The auto never mentions the arm. The rules you wrote for the driver protect the auto as well.
+
+| Timed auto | State-based auto |
 | :---- | :---- |
-| Fixed timing | Reacts to sensors |
-| Can't recover from errors | Handles unexpected situations |
-| Hard to modify | Add/remove states easily |
-| No parallel actions | Multiple things at once |
-| Hard to debug | Clear current state |
+| Moves on when time is up | Moves on when a sensor says so |
+| Can't tell if a step failed | Has a fallback when a step takes too long |
+| One action at a time | The arm and intake can work together |
+
+### **Every Wait Needs a Way Out**
+
+If the sensor cable falls out, the robot never sees a piece. Without the timeout, this auto would run the intake until autonomous ends. Give every step that waits on a sensor a fallback.
+
+### **What About Driving?**
+
+This auto stays in one place so that you can focus on the steps. Driving along a path needs its own tools. FRC teams use a planner such as [Choreo](choreo.md), covered in [Level 5](guide-to-java-level-5.md). FTC teams choose from other tools, and we don't know yet which planners will support FTC on Systemcore. The step pattern works with any of them: ask the drivetrain to go, then move on when it arrives.
 
 !!! note "Coach"
-    <!-- category: let them fail here -->
-    **Let them use sleep-based auto for one competition.** Time-based auto looks correct but the robot ends up in the wrong place because battery voltage and field conditions vary match to match. Resist warning them in advance. After the mismatch, ask: "what would you need to measure to make this reliable?" That question leads students to encoders, state machines, and sensor-gated transitions on their own — a lesson learned by watching the robot go the wrong way is remembered all season.
+    <!-- category: real-robot demo opportunity -->
+    **Unplug the sensor and run the auto.** Do it with the robot on blocks. Ask what telemetry shows and which step it is stuck on. Then watch the timeout end it. Now students have practiced the debugging they'll need between matches.
+
+**Try this:** Add a step called `BACK_AWAY` between `SCORE_PIECE` and `DONE`. What would tell the robot that the step is finished?
 
 ---
 
-## **Part 4: Coordinating Multiple Subsystems**
+## **Part 6: Debugging State Machines**
 
-Sometimes subsystems need to work together. For example, you shouldn't score until the arm is in position.
+### **Show the State First**
 
-### **Pattern: Checking Other Subsystems**
+When something goes wrong, the first question is always "What state is it in?" Put the answer on the dashboard:
 
 ```java
-// In your OpMode or a coordinator class
-
-private void handleScoreRequest() {
-    // Only allow scoring if:
-    // 1. We have a sample
-    // 2. Arm is at scoring position
-    // 3. Not already scoring
-    
-    boolean canScore = intake.hasSample() 
-                    && arm.isAtTarget() 
-                    && arm.getTargetPosition() == Arm.Position.SCORE_HIGH
-                    && intake.getState() != Intake.State.SCORING;
-    
-    if (gamepad1.b && canScore) {
-        intake.requestScore();
-    }
-}
+Telemetry.log("Intake/State", intake.getState().name());
+Telemetry.log("Intake/Has Piece", intake.hasPiece());
+Telemetry.log("Arm/Target", arm.getTarget().name());
+Telemetry.log("Arm/Motor Rotations", arm.getMotorRotations());
 ```
 
-### **Pattern: Automatic Coordination**
+### **Print Every Change**
+
+To see how the robot got into a state, send every change through one method:
 
 ```java
-// In your main loop
-
-private void coordinateSubsystems() {
-    // If we just picked up a sample, automatically go to travel position
-    if (intake.isHolding() && arm.getTargetPosition() == Arm.Position.INTAKE) {
-        arm.goToPosition(Arm.Position.TRAVEL);
-    }
-    
-    // If arm is at intake position, but we have a sample, don't stay there
-    if (intake.hasSample() && arm.getTargetPosition() == Arm.Position.INTAKE) {
-        arm.goToPosition(Arm.Position.TRAVEL);
-    }
-    
-    // LED feedback based on combined state
-    if (intake.isHolding() && arm.isAtTarget()) {
-        setLEDColor(GREEN);  // Ready to score!
-    } else if (intake.isHolding()) {
-        setLEDColor(YELLOW); // Have sample, arm moving
-    } else {
-        setLEDColor(RED);    // No sample
-    }
-}
-```
-
-!!! note "Coach"
-    <!-- category: let them fail here -->
-    **Let a team ship without coordination logic once.** Robots that move the arm while the intake is still running, or that try to score before the arm reaches position, reliably cost matches. Rather than preventing the mistake, let students build their first multi-mechanism robot without `coordinateSubsystems()`, run it at a scrimmage, watch what breaks, and then add the locking logic. The lesson lands permanently and they will never skip it on a future robot.
-
----
-
-## **Part 5: Debugging State Machines**
-
-### **Use Telemetry Liberally**
-
-```java
-telemetry.addData("=== INTAKE ===", "");
-telemetry.addData("State", intake.getState());
-telemetry.addData("Has Sample", intake.hasSample());
-telemetry.addData("Motor Power", intakeMotor.getPower());
-
-telemetry.addData("=== ARM ===", "");
-telemetry.addData("State", arm.getState());
-telemetry.addData("Target", arm.getTargetPosition());
-telemetry.addData("Current Ticks", arm.getCurrentTicks());
-telemetry.addData("At Target", arm.isAtTarget());
-
-telemetry.update();
-```
-
-### **Log State Transitions**
-
-```java
-private void setState(State newState) {
+private void setState(IntakeState newState) {
     if (newState != currentState) {
-        // This shows up in the log
-        System.out.println("Intake: " + currentState + " -> " + newState);
+        System.out.println("Intake: " + currentState + " to " + newState);
         currentState = newState;
     }
 }
 ```
 
-### **Common State Machine Bugs**
+Then use `setState(IntakeState.HOLDING)` wherever you wrote `currentState = IntakeState.HOLDING`.
 
-| Problem | Likely Cause | Fix |
+### **Common Bugs**
+
+| What you see | Likely cause | What to check |
 | :---- | :---- | :---- |
-| Stuck in one state | Transition condition never true | Check sensor/condition logic |
-| Rapidly switching states | No debouncing or condition too sensitive | Add stability check |
-| Wrong state after button press | Multiple states responding to same input | Check state guards |
-| Subsystem does nothing | Forgot to call `update()` | Add update() to main loop |
+| Stuck in one state | The reason to leave never becomes true | Is the sensor plugged in? Does its value change? |
+| Flickers between two states | The sensor reading is bouncing | Require the reading to hold for a moment (see [debounce](glossary.md#d)) |
+| A button does nothing | The request is being ignored | Is it in the state that request needs? |
+| The state changes, but nothing moves | `update()` is not being called | Is it in `robotPeriodic()`? |
+| Two states' code runs at once | A `break` is missing | Look at the end of each `case` |
 
-!!! note "Coach"
-    <!-- category: real-robot demo opportunity -->
-    **Demo the "stuck state" bug live.** Write a state machine where the exit condition is `hasSample()` but the sensor cable is unplugged — the intake runs forever. Ask: "what does telemetry show? What does that tell you?" This exercise teaches both the debugging process (telemetry first, then hardware check) and why every long-running state should have a timeout fallback. Students remember it because the robot is sitting right there, misbehaving, while they figure it out.
+**Try this:** Ask a teammate to hide one bug from this table in your code. Find it using only telemetry.
 
 ---
 
-## **Capstone: Intake + Arm Coordination**
+## **Capstone: Intake and Arm Together**
 
-You've learned state machines, subsystem classes, and multi-subsystem coordination. Now build a robot that uses all three together.
+Build the whole robot from this level.
 
-**The task:** Two subsystems — intake and arm — governed by coordination rules: the arm cannot move to SCORE while the intake is actively intaking (game piece not yet secured), and once the intake holds a piece, the arm moves to SCORE automatically.
+**The task:**
 
-*Star Wars stretch analogy:* treat intake as the Millennium Falcon tractor beam and arm as cargo lift — do not raise the cargo lift until the tractor beam has secured the crate.
+- Press **A**. The arm lowers and the intake runs until it has a piece.
+- The arm rises by itself.
+- Press **B**. The piece comes out, but only if the arm is up.
+- Press **X** at any time to cancel.
+- An auto scores a preloaded piece and stops by itself if something fails.
 
-This is the exact pattern that separates competition robots from practice robots.
+*In Star Wars terms:* the intake is a tractor beam and the arm is the cargo lift. The lift doesn't move until the beam has the crate.
 
-### **`IntakeSubsystem.java`**
+**Before anything moves:** put the robot on blocks, start with the arm stowed, keep hands clear, and have one person ready to disable it.
 
-```java
-package org.firstinspires.ftc.teamcode.subsystems;
-
-import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.HardwareMap;
-
-public class IntakeSubsystem {
-
-    public enum State { IDLE, INTAKING, HOLDING }
-
-    private final DcMotor motor;
-    private State state = State.IDLE;
-
-    public IntakeSubsystem(HardwareMap hardwareMap) {
-        motor = hardwareMap.get(DcMotor.class, "intake");
-        motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-    }
-
-    public void startIntaking() { state = State.INTAKING; }
-    public void hold()          { state = State.HOLDING;  }
-    public void stop()          { state = State.IDLE;     }
-
-    public State getState()    { return state; }
-    public boolean isHolding() { return state == State.HOLDING; }
-
-    public void update() {
-        switch (state) {
-            case INTAKING: motor.setPower(1.0);   break;
-            case HOLDING:  motor.setPower(0.15);  break;  // gentle hold
-            case IDLE:
-            default:       motor.setPower(0);     break;
-        }
-    }
-}
-```
+You already have two of the files: [`IntakeSubsystem`](#part-3-requests-in-sensors-decide) and [`ScorePreloadAuto`](#part-5-state-based-autonomous). Here are the other three.
 
 ### **`ArmSubsystem.java`**
 
 ```java
-package org.firstinspires.ftc.teamcode.subsystems;
+package frc.robot.subsystems;
 
-import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.ctre.phoenix6.CANBus;
+import com.ctre.phoenix6.hardware.TalonFX;
+import org.wpilib.hardware.bus.CANPort;
 
 public class ArmSubsystem {
 
-    public enum Position { STOWED, INTAKE, SCORE }
+    // Each position carries its own encoder value. Measure these on your robot.
+    public enum ArmPosition {
+        STOWED(0.0),
+        INTAKE(10.0),
+        SCORE(25.0);
 
-    private final DcMotor motor;
-    private Position target = Position.STOWED;
-    private boolean locked = false;  // true when movement is blocked by coordination rules
+        public final double motorRotations;
 
-    public ArmSubsystem(HardwareMap hardwareMap) {
-        motor = hardwareMap.get(DcMotor.class, "arm");
+        ArmPosition(double motorRotations) {
+            this.motorRotations = motorRotations;
+        }
     }
 
-    // Requests a position change — silently ignored when locked
-    public void goTo(Position position) {
-        if (!locked) target = position;
+    private static final int MOTOR_ID = 21;               // match Tuner X
+    private static final double THROTTLE_PER_ROTATION = 0.1;
+    private static final double MAX_THROTTLE = 0.3;
+    private static final double TOLERANCE_ROTATIONS = 1.0;
+
+    // The encoder reads zero at power-up, so turn the robot on with the arm stowed
+    private final CANBus canBus = new CANBus(CANPort.CAN_S2);
+    private final TalonFX motor = new TalonFX(MOTOR_ID, canBus);
+
+    private ArmPosition target = ArmPosition.STOWED;
+
+    // --- Requests ---
+    public void goTo(ArmPosition position) {
+        target = position;
     }
 
-    public void setLocked(boolean locked) { this.locked = locked; }
-    public Position getTarget()           { return target; }
-    public boolean isLocked()             { return locked; }
+    // --- Questions ---
+    public ArmPosition getTarget() {
+        return target;
+    }
 
+    public double getMotorRotations() {
+        return motor.getPosition().getValueAsDouble();
+    }
+
+    public boolean isAt(ArmPosition position) {
+        double errorRotations = position.motorRotations - getMotorRotations();
+        return Math.abs(errorRotations) < TOLERANCE_ROTATIONS;
+    }
+
+    // --- Call once per loop: move toward the target ---
     public void update() {
-        // Simplified: a real robot would use encoder-based position control here
-        switch (target) {
-            case SCORE:  motor.setPower(-0.4); break;
-            case INTAKE: motor.setPower(0.4);  break;
-            case STOWED:
-            default:     motor.setPower(0);    break;
+        double errorRotations = target.motorRotations - getMotorRotations();
+        double throttle = errorRotations * THROTTLE_PER_ROTATION;
+        motor.setThrottle(Math.clamp(throttle, -MAX_THROTTLE, MAX_THROTTLE));
+    }
+}
+```
+
+### **`Robot.java`**
+
+```java
+package frc.robot;
+
+import frc.robot.subsystems.ArmSubsystem;
+import frc.robot.subsystems.ArmSubsystem.ArmPosition;
+import frc.robot.subsystems.IntakeSubsystem;
+import org.wpilib.driverstation.XboxController;
+import org.wpilib.framework.OpModeRobot;
+import org.wpilib.telemetry.Telemetry;
+
+public class Robot extends OpModeRobot {
+
+    public final IntakeSubsystem intake = new IntakeSubsystem();
+    public final ArmSubsystem arm = new ArmSubsystem();
+    public final XboxController driver = new XboxController(0);
+
+    // Runs every loop, after the OpMode's periodic()
+    @Override
+    public void robotPeriodic() {
+        coordinateSubsystems();
+
+        intake.update();
+        arm.update();
+
+        Telemetry.log("Intake/State", intake.getState().name());
+        Telemetry.log("Intake/Has Piece", intake.hasPiece());
+        Telemetry.log("Arm/Target", arm.getTarget().name());
+        Telemetry.log("Arm/Motor Rotations", arm.getMotorRotations());
+    }
+
+    // The intake must not start by itself the next time the robot is enabled
+    @Override
+    public void disabledStart() {
+        intake.requestIdle();
+    }
+
+    // Rule: score only when the arm is really there
+    public void requestScore() {
+        if (arm.isAt(ArmPosition.SCORE)) {
+            intake.requestScore();
+        }
+    }
+
+    // Rule: the arm follows the intake
+    private void coordinateSubsystems() {
+        switch (intake.getState()) {
+            case IDLE:
+                arm.goTo(ArmPosition.STOWED);
+                break;
+            case INTAKING:
+                arm.goTo(ArmPosition.INTAKE);
+                break;
+            case HOLDING:
+            case SCORING:
+                arm.goTo(ArmPosition.SCORE);
+                break;
         }
     }
 }
 ```
 
-### **`CoordinatedTeleOp.java`**
+### **`DriverTeleop.java`**
+
+```java
+package frc.robot.opmodes;
+
+import frc.robot.Robot;
+import org.wpilib.opmode.PeriodicOpMode;
+import org.wpilib.opmode.Teleop;
+
+@Teleop(name = "Driver Teleop")
+public class DriverTeleop extends PeriodicOpMode {
+
+    private final Robot robot;
+
+    public DriverTeleop(Robot robot) {
+        this.robot = robot;
+    }
+
+    @Override
+    public void periodic() {
+        if (robot.driver.getAButton()) {
+            robot.intake.requestIntake();
+        }
+        if (robot.driver.getBButton()) {
+            robot.requestScore();
+        }
+        if (robot.driver.getXButton()) {
+            robot.intake.requestIdle();
+        }
+    }
+}
+```
+
+Look at how short the OpMode is. It turns buttons into requests, and the rest of the robot handles the details.
+
+### **Try This**
+
+1. Add a `ClawSubsystem` with `open()` and `close()`. Add a rule: the claw opens only when the arm is at `SCORE`.
+2. Add a second scoring height to `ArmPosition`. How will the driver choose it?
+3. The piece may still touch the rollers when the sensor stops seeing it. Keep `SCORING` running for a short time after the piece is gone.
+
+> **Full project:** [`companion/level-3/CoordinatedRobot`](https://github.com/CyberCoyotes/Programmers-Handbook/tree/main/companion/level-3/CoordinatedRobot) and, for this season's FTC robots, [`companion/level-3/CoordinatedRobotFTC`](https://github.com/CyberCoyotes/Programmers-Handbook/tree/main/companion/level-3/CoordinatedRobotFTC)
+
+---
+
+## **Current FTC Season**
+
+On a Control Hub robot, the states, requests, and rules don't change. These lines do:
+
+| In the main examples | On this season's FTC robot |
+| :---- | :---- |
+| `new TalonFX(...)` | `hardwareMap.get(DcMotor.class, "intake")` in the constructor |
+| `motor.setThrottle(0.5)` | `motor.setPower(0.5)` |
+| `beamBreak.get()` | `beamBreak.getState()` |
+| Arm position in motor rotations | Arm position in encoder ticks |
+| `robotPeriodic()` runs by itself | You call `robot.update()` at the end of your loop |
+
+### **`Robot.java` (FTC)**
+
+```java
+package org.firstinspires.ftc.teamcode;
+
+import com.qualcomm.robotcore.hardware.HardwareMap;
+import org.firstinspires.ftc.teamcode.subsystems.ArmSubsystem;
+import org.firstinspires.ftc.teamcode.subsystems.ArmSubsystem.ArmPosition;
+import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
+
+public class Robot {
+
+    public final IntakeSubsystem intake;
+    public final ArmSubsystem arm;
+
+    public Robot(HardwareMap hardwareMap) {
+        intake = new IntakeSubsystem(hardwareMap);
+        arm = new ArmSubsystem(hardwareMap);
+    }
+
+    // Every OpMode calls this at the end of its loop
+    public void update() {
+        coordinateSubsystems();
+
+        intake.update();
+        arm.update();
+    }
+
+    // Rule: score only when the arm is really there
+    public void requestScore() {
+        if (arm.isAt(ArmPosition.SCORE)) {
+            intake.requestScore();
+        }
+    }
+
+    // Rule: the arm follows the intake
+    private void coordinateSubsystems() {
+        switch (intake.getState()) {
+            case IDLE:
+                arm.goTo(ArmPosition.STOWED);
+                break;
+            case INTAKING:
+                arm.goTo(ArmPosition.INTAKE);
+                break;
+            case HOLDING:
+            case SCORING:
+                arm.goTo(ArmPosition.SCORE);
+                break;
+        }
+    }
+}
+```
+
+### **`DriverTeleOp.java` (FTC)**
 
 ```java
 package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import org.firstinspires.ftc.teamcode.subsystems.ArmSubsystem;
-import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
 
-@TeleOp(name = "Coordinated TeleOp")
-public class CoordinatedTeleOp extends LinearOpMode {
-
-    private IntakeSubsystem intake;
-    private ArmSubsystem arm;
+@TeleOp(name = "Driver TeleOp")
+public class DriverTeleOp extends LinearOpMode {
 
     @Override
     public void runOpMode() {
-        intake = new IntakeSubsystem(hardwareMap);
-        arm    = new ArmSubsystem(hardwareMap);
+        Robot robot = new Robot(hardwareMap);
 
-        telemetry.addData("Status", "Ready");
-        telemetry.update();
         waitForStart();
 
         while (opModeIsActive()) {
-            handleInput();
-            coordinateSubsystems();
+            if (gamepad1.a) {
+                robot.intake.requestIntake();
+            }
+            if (gamepad1.b) {
+                robot.requestScore();
+            }
+            if (gamepad1.x) {
+                robot.intake.requestIdle();
+            }
 
-            intake.update();
-            arm.update();
+            robot.update();
 
-            telemetry.addData("Intake",     intake.getState());
-            telemetry.addData("Arm target", arm.getTarget());
-            telemetry.addData("Arm locked", arm.isLocked());
+            telemetry.addData("Intake State", robot.intake.getState());
+            telemetry.addData("Has Piece", robot.intake.hasPiece());
+            telemetry.addData("Arm Target", robot.arm.getTarget());
+            telemetry.addData("Arm Ticks", robot.arm.getTicks());
             telemetry.update();
-        }
-    }
-
-    private void handleInput() {
-        if (gamepad1.a)            intake.startIntaking();
-        if (gamepad1.b)            intake.hold();
-        if (gamepad1.x)            intake.stop();
-
-        if (gamepad1.right_bumper) arm.goTo(ArmSubsystem.Position.SCORE);
-        if (gamepad1.left_bumper)  arm.goTo(ArmSubsystem.Position.INTAKE);
-        if (gamepad1.y)            arm.goTo(ArmSubsystem.Position.STOWED);
-    }
-
-    private void coordinateSubsystems() {
-        // Rule 1: arm cannot score while intake is still running (piece not secured yet)
-        arm.setLocked(intake.getState() == IntakeSubsystem.State.INTAKING);
-
-        // Rule 2: once the driver signals the piece is held, automatically stage for scoring
-        if (intake.isHolding()) {
-            arm.goTo(ArmSubsystem.Position.SCORE);
         }
     }
 }
 ```
 
-### **Try This**
+If you forget `robot.update()`, the state changes on the screen, but nothing moves.
 
-1. Add a third subsystem — a `ClawSubsystem` with `open()` and `close()` — and add a rule: claw cannot close until the arm is at `SCORE` position.
-2. Replace the simplified arm `update()` with real encoder-based position control using `DcMotorEx.setTargetPosition()`.
-3. Convert `hold()` from a manual driver input into an automatic sensor transition: when a beam-break sensor detects a game piece, `INTAKING` automatically transitions to `HOLDING`.
+The FTC versions of `IntakeSubsystem` and `ArmSubsystem` are in the [companion project](https://github.com/CyberCoyotes/Programmers-Handbook/tree/main/companion/level-3/CoordinatedRobotFTC).
 
-> **Full project:** [`companion/level-3/CoordinatedRobot`](https://github.com/CyberCoyotes/Programmers-Handbook/tree/main/companion/level-3/CoordinatedRobot)
+!!! note "Coach"
+    <!-- category: hardware-specific gotcha -->
+    **Every FTC OpMode resets the arm's encoder to zero in this example.** If auto ends with the arm up, teleop will treat "up" as stowed. Have students lower the arm before auto ends, and make "arm down before INIT" part of the match checklist.
 
 ---
 
@@ -1024,14 +838,14 @@ public class CoordinatedTeleOp extends LinearOpMode {
 
 Before moving on, you should be able to:
 
-- [ ] Explain why state machines are better than multiple booleans  
-- [ ] Create an enum for states  
-- [ ] Write a switch statement that runs different code for each state  
-- [ ] Add automatic transitions based on sensor values  
-- [ ] Create a subsystem class with its own state machine  
-- [ ] Call `update()` on subsystems in the main loop  
-- [ ] Coordinate multiple subsystems safely  
-- [ ] Debug state machines using telemetry
+- [ ] Explain why an enum is safer than several booleans  
+- [ ] Decide when a helper method is enough and a state machine is not needed  
+- [ ] Draw a state diagram where every state has a way out  
+- [ ] Write a `switch` that runs different code for each state  
+- [ ] Write a request that is ignored in the wrong state  
+- [ ] Put a rule that connects two subsystems in the right place  
+- [ ] Build an auto that moves on when a sensor says so, with a timeout  
+- [ ] Find a stuck state using telemetry
 
 ---
 
@@ -1040,102 +854,53 @@ Before moving on, you should be able to:
 ### **State Machine Template**
 
 ```java
-public enum State {
+public enum MechanismState {
     IDLE,
-    DOING_SOMETHING,
-    DONE
+    ACTIVE
 }
 
-private State currentState = State.IDLE;
+private MechanismState currentState = MechanismState.IDLE;
+
+public void requestActive() {
+    if (currentState == MechanismState.IDLE) {
+        currentState = MechanismState.ACTIVE;
+    }
+}
 
 public void update() {
     switch (currentState) {
         case IDLE:
-            // behavior
+            motor.setThrottle(0);
             break;
-        case DOING_SOMETHING:
-            // behavior
-            if (somethingFinished) {
-                currentState = State.DONE;
+        case ACTIVE:
+            motor.setThrottle(ACTIVE_THROTTLE);
+            if (isFinished()) {
+                currentState = MechanismState.IDLE;
             }
             break;
-        case DONE:
-            // behavior
-            break;
     }
 }
 ```
 
-### **Subsystem Template**
+### **The Order of Every Loop**
 
-```java
-public class MySubsystem {
-    public enum State { IDLE, ACTIVE }
-    
-    private final DcMotor motor;
-    private State currentState = State.IDLE;
-    
-    public MySubsystem(HardwareMap hardwareMap) {
-        motor = hardwareMap.get(DcMotor.class, "motor");
-    }
-    
-    public void update() {
-        switch (currentState) {
-            case IDLE:
-                motor.setPower(0);
-                break;
-            case ACTIVE:
-                motor.setPower(1.0);
-                break;
-        }
-    }
-    
-    public void requestActive() {
-        currentState = State.ACTIVE;
-    }
-    
-    public void requestIdle() {
-        currentState = State.IDLE;
-    }
-    
-    public State getState() {
-        return currentState;
-    }
-}
-```
-
-### **Main Loop Pattern**
-
-```java
-while (opModeIsActive()) {
-    // 1. Handle input
-    handleInput();
-    
-    // 2. Coordinate subsystems
-    coordinateSubsystems();
-    
-    // 3. Update all subsystems
-    intake.update();
-    arm.update();
-    drivetrain.update();
-    
-    // 4. Telemetry
-    updateTelemetry();
-}
-```
+1. The OpMode reads the driver or the auto step and makes requests.
+2. `Robot` applies the rules that connect subsystems.
+3. Each subsystem runs `update()`.
+4. Telemetry shows what happened.
 
 ---
 
 ## **What's Next?**
 
-You now have the tools to write competition-quality FTC code. When you transition to FRC, every pattern from this level maps directly onto the Command-Based framework — nothing gets thrown away.
+You now have the pattern that most competition robots are built on. In Level 4, WPILib's command-based framework takes over some of the work you did by hand here. That framework is standard in FRC, and your subsystems move into it with few changes.
 
-Here are the three concrete mappings:
-
-| Level 3 concept | Level 4 equivalent | What changes |
+| Level 3 | Level 4 | What changes |
 |---|---|---|
-| **State machine** (enum + switch in `update()`) | **Command** — each Command is a named state with `initialize()`, `execute()`, `isFinished()`, `end()` lifecycle methods | The state transitions that you wired in `coordinateSubsystems()` become `Trigger` conditions that schedule and cancel commands automatically |
-| **Subsystem class** (plain Java class, owns hardware, public action methods) | **`SubsystemBase`** subclass — identical structure, different base class | Add `extends SubsystemBase`; rename `update()` to `periodic()`; register in the constructor with `addRequirements()` |
-| **Manual `update()` calls** in the main loop | **`CommandScheduler.getInstance().run()`** in `robotPeriodic()` | One scheduler call replaces every individual `subsystem.update()` call; the scheduler calls `periodic()` on all registered subsystems and advances every active command |
+| **Subsystem class** | A class that `extends SubsystemBase` | The structure is the same |
+| **`update()`**, called from `Robot` | **`periodic()`** | The `CommandScheduler` calls it for you |
+| **Requests** such as `requestIntake()` | **Commands**, started by buttons and sensors | You connect a button to an action once instead of checking it every loop |
+| **Auto steps** in an enum | **Command sequences** | You list the steps in order, and the scheduler moves through them |
+| **State enum** inside a subsystem | The same enum | It still works when a mechanism has several modes |
 
-Continue to **Level 4: FRC Basics** — the same robot you built here, rebuilt in Command-Based Java.
+**Continue to [Level 4: FRC Basics](guide-to-java-level-4.md).**
