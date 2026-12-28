@@ -10,16 +10,22 @@ Middle school FTC students who have completed **Level 1: Java Foundations**. Thi
 ## **Your Learning Path**
 
 ```mermaid
-flowchart TD
-    A["LEVEL 1: Java Foundations<br/>(Recommended if new to Java)"]
-    B["LEVEL 2: Java for FTC<br/>(You are here)"]
-    C["LEVEL 3: Advanced FTC Patterns<br/>State Machines • Subsystems • Competition Code"]
-    D["LEVEL 4: FRC Basics<br/>FTC → Command-Based Transition"]
+%%{init: {"flowchart": {"rankSpacing": 18, "padding": 8}}}%%
+flowchart LR
+    L1["1<br/>Java<br/>basics"]
+    L2["2<br/>Robot<br/>code"]
+    L3["3<br/>State<br/>machines"]
+    L4["4<br/>Commands"]
+    L5["5<br/>Auto"]
+    L6["6<br/>Vision"]
 
-    A --> B
-    B --> C
-    C --> D
+    L1 --> L2 --> L3 --> L4 --> L5 --> L6
+
+    classDef here stroke:#c62828,stroke-width:5px,font-weight:bold
+    class L2 here
 ```
+
+You are at Level 2, outlined in red.
 
 **Already know Java?** Skip to Part 2 and start learning FTC-specific patterns.
 

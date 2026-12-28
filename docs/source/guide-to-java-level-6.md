@@ -12,14 +12,22 @@ FRC students who have completed Level 5 and are ready to add 3D vision to their 
 ## **Your Learning Path**
 
 ```mermaid
-flowchart TD
-    A["LEVEL 5: Advanced FRC Patterns<br/>(Path following, motion profiling, fault handling)"]
-    B["LEVEL 6: Vision & Field-Relative<br/>(You are here)"]
-    C["Competition-Ready<br/>(Vision-assisted autos, field-relative scoring)"]
+%%{init: {"flowchart": {"rankSpacing": 18, "padding": 8}}}%%
+flowchart LR
+    L1["1<br/>Java<br/>basics"]
+    L2["2<br/>Robot<br/>code"]
+    L3["3<br/>State<br/>machines"]
+    L4["4<br/>Commands"]
+    L5["5<br/>Auto"]
+    L6["6<br/>Vision"]
 
-    A --> B
-    B --> C
+    L1 --> L2 --> L3 --> L4 --> L5 --> L6
+
+    classDef here stroke:#c62828,stroke-width:5px,font-weight:bold
+    class L6 here
 ```
+
+You are at Level 6, outlined in red.
 
 ---
 

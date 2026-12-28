@@ -10,20 +10,22 @@ Any FIRST student — FTC or FRC — who needs to learn Java basics. No robot co
 ## **Your Learning Path**
 
 ```mermaid
-flowchart TD
-    A["LEVEL 1: Java Foundations<br/>(You are here)"]
-    B["LEVEL 2: Java for FTC<br/>Robot Programming Basics"]
-    C["LEVEL 3: Advanced FTC Patterns<br/>State Machines & Subsystems"]
-    D["LEVEL 4: FRC Basics<br/>FTC → Command-Based Transition"]
-    E["LEVEL 5: Advanced FRC<br/>Commands, Triggers, and Auto"]
-    F["LEVEL 6: Vision-Assisted Auto<br/>Localization & Sensor Fusion"]
+%%{init: {"flowchart": {"rankSpacing": 18, "padding": 8}}}%%
+flowchart LR
+    L1["1<br/>Java<br/>basics"]
+    L2["2<br/>Robot<br/>code"]
+    L3["3<br/>State<br/>machines"]
+    L4["4<br/>Commands"]
+    L5["5<br/>Auto"]
+    L6["6<br/>Vision"]
 
-    A --> B
-    B --> C
-    C --> D
-    D --> E
-    E --> F
+    L1 --> L2 --> L3 --> L4 --> L5 --> L6
+
+    classDef here stroke:#c62828,stroke-width:5px,font-weight:bold
+    class L1 here
 ```
+
+You are at Level 1, outlined in red.
 
 ## **How to Use This Guide**
 

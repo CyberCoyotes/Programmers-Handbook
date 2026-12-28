@@ -14,14 +14,22 @@ FTC students who have the basics down and want to write cleaner, more reliable c
 ## **Your Learning Path**
 
 ```mermaid
-flowchart TD
-    A["LEVEL 2: Java for FTC<br/>(Basic FTC skills)"]
-    B["LEVEL 3: Advanced FTC Patterns<br/>(You are here)"]
-    C["LEVEL 4: FRC Basics<br/>(High School FRC transition)"]
+%%{init: {"flowchart": {"rankSpacing": 18, "padding": 8}}}%%
+flowchart LR
+    L1["1<br/>Java<br/>basics"]
+    L2["2<br/>Robot<br/>code"]
+    L3["3<br/>State<br/>machines"]
+    L4["4<br/>Commands"]
+    L5["5<br/>Auto"]
+    L6["6<br/>Vision"]
 
-    A --> B
-    B --> C
+    L1 --> L2 --> L3 --> L4 --> L5 --> L6
+
+    classDef here stroke:#c62828,stroke-width:5px,font-weight:bold
+    class L3 here
 ```
+
+You are at Level 3, outlined in red.
 
 ---
 
