@@ -1,0 +1,2183 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="FRC 3603 Cyber Coyotes Programming Resources">
+      
+      
+        <meta name="author" content="FRC 3603 Cyber Coyotes">
+      
+      
+      
+        <link rel="prev" href="..">
+      
+      
+        <link rel="next" href="../github-workflow/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>Software Setup - Cyber Coyotes Programmer's Handbook</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="black" data-md-color-accent="red">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#guide-software-setup-and-tech-support" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="Cyber Coyotes Programmer&#39;s Handbook" class="md-header__button md-logo" aria-label="Cyber Coyotes Programmer's Handbook" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Cyber Coyotes Programmer's Handbook
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Software Setup
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="black" data-md-color-accent="red"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="red" data-md-color-accent="black"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/CyberCoyotes/Programmers-Handbook" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    CyberCoyotes/Programmers-Handbook
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href=".." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="./" class="md-tabs__link">
+          
+  
+  
+  Getting Started
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../challenges/" class="md-tabs__link">
+          
+  
+  
+  Challenges
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../java-syntax-sheet/" class="md-tabs__link">
+          
+  
+  
+  Learn Java
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../autonomous-basics/" class="md-tabs__link">
+          
+  
+  
+  Autonomous
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../pre-competition-checklist/" class="md-tabs__link">
+          
+  
+  
+  Team
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../glossary/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Glossary
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="Cyber Coyotes Programmer&#39;s Handbook" class="md-nav__button md-logo" aria-label="Cyber Coyotes Programmer's Handbook" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Cyber Coyotes Programmer's Handbook
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/CyberCoyotes/Programmers-Handbook" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    CyberCoyotes/Programmers-Handbook
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Getting Started
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Software Setup
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Software Setup
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#who-is-this-for" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Who Is This For?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2027-setup-systemcore" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2027 Setup (Systemcore)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2027 Setup (Systemcore)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#step-1-install-the-required-software" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 1: Install the Required Software
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-2-update-systemcore" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 2: Update Systemcore
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-3-update-device-firmware" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 3: Update Device Firmware
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-4-add-vendor-libraries" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 4: Add Vendor Libraries
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-5-install-other-tools-as-needed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 5: Install Other Tools as Needed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-changes-in-your-code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What Changes in Your Code
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2026-setup-roborio" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2026 Setup (roboRIO)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#setup-checklist" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Setup Checklist
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tips-for-rookies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tips for Rookies
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#programming-resources" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Programming Resources
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Programming Resources">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#our-code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Our Code
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#official-documentation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Official Documentation
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#command-based-programming-and-motion-control" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Command-Based Programming and Motion Control
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#example-code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Example Code
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#community-help" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Community Help
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../github-workflow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GitHub Workflow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Challenges
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Challenges
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../challenges/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Start Here
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../challenge-1-variables/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1: Variables
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../challenge-2-decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2: Decisions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../challenge-3-loops/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3: Loops
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../challenge-4-methods/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4: Methods
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../challenge-5-classes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5: Classes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../challenge-6-first-motor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6: First Motor
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Learn Java
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Learn Java
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../java-syntax-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Syntax Sheet
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide-to-java-level-1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Level 1
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide-to-java-level-2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Level 2
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide-to-java-level-3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Level 3
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide-to-java-level-4/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Level 4
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide-to-java-level-5/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Level 5
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide-to-java-level-6/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Level 6
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Autonomous
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Autonomous
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../autonomous-basics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Basics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../choreo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Choreo Path Planning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Team
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Team
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../pre-competition-checklist/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pre-Competition Checklist
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../team-history/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Team History
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../glossary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Glossary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#who-is-this-for" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Who Is This For?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2027-setup-systemcore" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2027 Setup (Systemcore)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2027 Setup (Systemcore)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#step-1-install-the-required-software" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 1: Install the Required Software
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-2-update-systemcore" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 2: Update Systemcore
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-3-update-device-firmware" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 3: Update Device Firmware
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-4-add-vendor-libraries" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 4: Add Vendor Libraries
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-5-install-other-tools-as-needed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 5: Install Other Tools as Needed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-changes-in-your-code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What Changes in Your Code
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2026-setup-roborio" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2026 Setup (roboRIO)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#setup-checklist" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Setup Checklist
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tips-for-rookies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tips for Rookies
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#programming-resources" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Programming Resources
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Programming Resources">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#our-code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Our Code
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#official-documentation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Official Documentation
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#command-based-programming-and-motion-control" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Command-Based Programming and Motion Control
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#example-code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Example Code
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#community-help" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Community Help
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="guide-software-setup-and-tech-support"><strong>Guide: Software Setup and Tech Support</strong><a class="headerlink" href="#guide-software-setup-and-tech-support" title="Permanent link">&para;</a></h1>
+<h2 id="who-is-this-for"><strong>Who Is This For?</strong><a class="headerlink" href="#who-is-this-for" title="Permanent link">&para;</a></h2>
+<p>Anyone setting up a programming laptop or a Driver Station laptop for FRC 3603. Set up the laptop once per season, then check for updates during build season.</p>
+<div class="admonition warning">
+<p class="admonition-title">2027 is a new control system</p>
+<p>Starting with the 2027 season, FRC robots <a href="https://www.firstinspires.org/community-blog/2026-systemcore-pricing-and-availability">must use Systemcore</a> instead of the roboRIO. The software for each is different, so <strong>check which robot you are working on first</strong>:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Robot</th>
+<th style="text-align: left;">Controller</th>
+<th style="text-align: left;">Follow</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">2027 competition robot</td>
+<td style="text-align: left;">Systemcore</td>
+<td style="text-align: left;"><a href="#2027-setup-systemcore">2027 Setup</a></td>
+</tr>
+<tr>
+<td style="text-align: left;">2026 Rebuilt, Baby Taz, and older robots</td>
+<td style="text-align: left;">roboRIO</td>
+<td style="text-align: left;"><a href="#2026-setup-roborio">2026 Setup</a></td>
+</tr>
+</tbody>
+</table>
+<p>One laptop can hold both. WPILib installs each year in its own folder.</p>
+</div>
+<h2 id="2027-setup-systemcore"><strong>2027 Setup (Systemcore)</strong><a class="headerlink" href="#2027-setup-systemcore" title="Permanent link">&para;</a></h2>
+<p><em>Versions checked December 28, 2026.</em> The 2027 tools are still in beta before Kickoff on January 9, 2027. Expect new releases at Kickoff, and use the newest version that the links below offer.</p>
+<h3 id="step-1-install-the-required-software"><strong>Step 1: Install the Required Software</strong><a class="headerlink" href="#step-1-install-the-required-software" title="Permanent link">&para;</a></h3>
+<p>Every programming laptop needs all three. A laptop that is only a Driver Station needs the first one.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">What</th>
+<th style="text-align: left;">Why</th>
+<th style="text-align: left;">Link</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">FIRST Driver Station</td>
+<td style="text-align: left;">Enables and controls the robot. Replaces the NI Driver Station from FRC Game Tools.</td>
+<td style="text-align: left;"><a href="https://github.com/wpilibsuite/FirstDriverStation-Public/releases">FIRST Driver Station releases</a></td>
+</tr>
+<tr>
+<td style="text-align: left;">WPILib 2027</td>
+<td style="text-align: left;">Writes and deploys robot code. Includes VS Code, Java, AdvantageScope, and Elastic.</td>
+<td style="text-align: left;"><a href="https://docs.wpilib.org/en/latest/docs/zero-to-motion/wpilib-setup.html">WPILib installation guide</a></td>
+</tr>
+<tr>
+<td style="text-align: left;">Phoenix Tuner X</td>
+<td style="text-align: left;">Configures and updates CTRE motors, CANcoders, Pigeon, and CANivore.</td>
+<td style="text-align: left;"><a href="https://github.com/wpilibsuite/SystemcoreTesting/blob/main/CTR-Phoenix.md#downloads">Current 2027 download</a></td>
+</tr>
+</tbody>
+</table>
+<p>WPILib 2027 needs 64-bit Windows 11, macOS 15 or newer, or a recent Linux (Ubuntu 26.04 or Debian 13). Windows 10 is no longer supported.</p>
+<p>Open the copy of VS Code named <strong>2027 WPILib VS Code</strong>. A regular VS Code install does not have the robot tools.</p>
+<h3 id="step-2-update-systemcore"><strong>Step 2: Update Systemcore</strong><a class="headerlink" href="#step-2-update-systemcore" title="Permanent link">&para;</a></h3>
+<p>The Systemcore image, WPILib, and the Driver Station have to match. WPILib <code>2027.1-1.0-beta</code> needs the Systemcore <code>2027.1.0-beta</code> image and the Driver Station <code>2027.1.0-beta</code>. The <a href="https://github.com/wpilibsuite/SystemcoreTesting#software-compatibility">compatibility table</a> shows which versions go together.</p>
+<ol>
+<li>Download the <code>.llupdate</code> file for your unit from the <a href="https://github.com/LimelightVision/systemcore-os-public/releases/latest">Systemcore releases page</a>.</li>
+<li>Connect to Systemcore by USB-C, Ethernet, or Wi-Fi, then open <code>http://robot.local</code>.</li>
+<li>Open the configuration page, scroll to the OS update section, select the file, and flash it.</li>
+<li>Set the team number to <strong>3603</strong> on the same page.</li>
+<li>Enter <strong>3603</strong> in the FIRST Driver Station settings. The two should connect.</li>
+</ol>
+<p>The <a href="https://docs.wpilib.org/en/latest/docs/zero-to-motion/imaging-your-systemcore.html">WPILib imaging guide</a> has more detail.</p>
+<p>The robot radio also needs new firmware and programming each season. See the radio step in WPILib's <a href="https://docs.wpilib.org/en/latest/docs/yearly-overview/returning-quickstart.html">guide for returning teams</a>.</p>
+<h3 id="step-3-update-device-firmware"><strong>Step 3: Update Device Firmware</strong><a class="headerlink" href="#step-3-update-device-firmware" title="Permanent link">&para;</a></h3>
+<p>Open Phoenix Tuner X and update every CTRE device. Phoenix 6 <code>27.0.0-beta-1</code> needs <code>27.0.x</code> firmware on every device.</p>
+<ul>
+<li>Kraken and Falcon motors</li>
+<li>CANcoders</li>
+<li>Pigeon 2</li>
+<li>CANivore, CANdle, and CANrange</li>
+</ul>
+<div class="admonition warning">
+<p class="admonition-title">Update the software and firmware together</p>
+<p>Phoenix 6 for 2027 does not run on a roboRIO. Leave 2026 firmware on the devices of any robot that still runs 2026 code.</p>
+</div>
+<p>If a robot uses REV parts (NEO motors, SPARK controllers, or a PDH), update them with the <a href="https://docs.revrobotics.com/rev-hardware-client/">REV Hardware Client</a>.</p>
+<h3 id="step-4-add-vendor-libraries"><strong>Step 4: Add Vendor Libraries</strong><a class="headerlink" href="#step-4-add-vendor-libraries" title="Permanent link">&para;</a></h3>
+<p>A vendor library (or <em>vendordep</em>) is the code a manufacturer provides for its hardware. Every new project needs them added again, and so does a project imported from last year.</p>
+<ol>
+<li>Open the project in 2027 WPILib VS Code.</li>
+<li>Open the WPILib vendor dependencies view and install the libraries you need.</li>
+<li>Build the project to confirm they work.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Library</th>
+<th style="text-align: left;">Used for</th>
+<th style="text-align: left;">Works with the 2027 beta?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">CTRE Phoenix 6</td>
+<td style="text-align: left;">Motors, swerve, Pigeon, CANcoders</td>
+<td style="text-align: left;">Yes (<code>27.0.0-beta-1</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;">AdvantageKit</td>
+<td style="text-align: left;">Logging and replay</td>
+<td style="text-align: left;">Yes (<code>27.0.0-beta-1</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;">Limelight</td>
+<td style="text-align: left;">Vision</td>
+<td style="text-align: left;">Yes, included in WPILib 2027</td>
+</tr>
+<tr>
+<td style="text-align: left;">ChoreoLib</td>
+<td style="text-align: left;">Autonomous paths</td>
+<td style="text-align: left;"><strong>Not yet</strong></td>
+</tr>
+<tr>
+<td style="text-align: left;">PathPlannerLib</td>
+<td style="text-align: left;">Autonomous paths (alternative)</td>
+<td style="text-align: left;"><strong>Not yet</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Vendors release updates often in January. Check the <a href="https://github.com/wpilibsuite/SystemcoreTesting#third-party-library-compatibility-by-wpilib-version">third-party library table</a> before you decide something is broken. For full instructions, see <a href="https://docs.wpilib.org/en/latest/docs/software/vscode-overview/3rd-party-libraries.html">3rd Party Libraries</a>.</p>
+<h3 id="step-5-install-other-tools-as-needed"><strong>Step 5: Install Other Tools as Needed</strong><a class="headerlink" href="#step-5-install-other-tools-as-needed" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Tool</th>
+<th style="text-align: left;">Purpose</th>
+<th style="text-align: left;">Link</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">GitHub Desktop</td>
+<td style="text-align: left;">Commit, push, and pull code without the command line</td>
+<td style="text-align: left;"><a href="https://desktop.github.com/">GitHub Desktop</a></td>
+</tr>
+<tr>
+<td style="text-align: left;">Choreo</td>
+<td style="text-align: left;">Autonomous path planning (our primary tool)</td>
+<td style="text-align: left;"><a href="https://github.com/SleipnirGroup/Choreo/releases">Choreo releases</a></td>
+</tr>
+<tr>
+<td style="text-align: left;">PathPlanner</td>
+<td style="text-align: left;">Autonomous path planning (alternative)</td>
+<td style="text-align: left;"><a href="https://pathplanner.dev/">PathPlanner</a></td>
+</tr>
+<tr>
+<td style="text-align: left;">Limelight Hardware Manager</td>
+<td style="text-align: left;">Flash a Limelight or Systemcore over USB</td>
+<td style="text-align: left;"><a href="https://limelightvision.io/pages/downloads">Limelight downloads</a></td>
+</tr>
+</tbody>
+</table>
+<p>BLine is a newer path planner we have looked at but do not use on a robot: <a href="https://github.com/edanliahovetsky/BLine-GUI/releases">BLine-GUI</a> and <a href="https://github.com/edanliahovetsky/BLine-Lib">BLine-Lib</a>.</p>
+<h3 id="what-changes-in-your-code"><strong>What Changes in Your Code</strong><a class="headerlink" href="#what-changes-in-your-code" title="Permanent link">&para;</a></h3>
+<p>Levels 2 and 3 of this handbook use 2027 names. The challenges and Levels 4-6 were written for 2026. The ideas are the same in 2027, but some names are not. The importer in 2027 VS Code fixes many of these for you.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">2026</th>
+<th style="text-align: left;">2027</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Packages start with <code>edu.wpi.first</code></td>
+<td style="text-align: left;">Packages start with <code>org.wpilib</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>SmartDashboard</code> and <code>SendableChooser</code></td>
+<td style="text-align: left;">Telemetry and Tunables, with <code>Selectable</code> as the chooser</td>
+</tr>
+<tr>
+<td style="text-align: left;">Shuffleboard</td>
+<td style="text-align: left;">Removed. Use Elastic or AdvantageScope.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>robotInit()</code></td>
+<td style="text-align: left;">The <code>Robot()</code> constructor</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>teleopInit()</code> and <code>teleopExit()</code></td>
+<td style="text-align: left;"><code>teleopStart()</code> and <code>teleopEnd()</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>motor.set(0.5)</code></td>
+<td style="text-align: left;"><code>motor.setThrottle(0.5)</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Test mode</td>
+<td style="text-align: left;">Utility mode</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>new TalonFX(5)</code></td>
+<td style="text-align: left;"><code>new TalonFX(5, new CANBus(CANPort.CAN_S2))</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Field origin at a corner of the field</td>
+<td style="text-align: left;">Field origin at the <strong>center</strong>, with +X toward the blue alliance wall</td>
+</tr>
+</tbody>
+</table>
+<p>The new field origin affects every autonomous path and every pose from vision. Test imported autos slowly, with a hand on the disable key.</p>
+<p>Read <a href="https://docs.wpilib.org/en/latest/docs/yearly-overview/yearly-changelog.html">New for 2027</a> for the full list.</p>
+<h2 id="2026-setup-roborio"><strong>2026 Setup (roboRIO)</strong><a class="headerlink" href="#2026-setup-roborio" title="Permanent link">&para;</a></h2>
+<p>Use this for 2026 Rebuilt, Baby Taz, and any other robot that still has a roboRIO. The 2027 versions do not work with a roboRIO.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">What</th>
+<th style="text-align: left;">Why</th>
+<th style="text-align: left;">Link</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">FRC Game Tools (2026)</td>
+<td style="text-align: left;">Images the roboRIO and runs the NI Driver Station</td>
+<td style="text-align: left;"><a href="https://www.ni.com/en/support/downloads/drivers/download.frc-game-tools.html">NI download</a></td>
+</tr>
+<tr>
+<td style="text-align: left;">WPILib 2026.2.1</td>
+<td style="text-align: left;">Writes and deploys robot code</td>
+<td style="text-align: left;"><a href="https://github.com/wpilibsuite/allwpilib/releases/tag/v2026.2.1">WPILib 2026.2.1</a></td>
+</tr>
+<tr>
+<td style="text-align: left;">Phoenix Tuner X</td>
+<td style="text-align: left;">Updates CTRE devices. Keep them on 2026 (<code>26.x</code>) firmware.</td>
+<td style="text-align: left;"><a href="https://apps.microsoft.com/detail/9nvv4pwdw27z">Microsoft Store</a></td>
+</tr>
+<tr>
+<td style="text-align: left;">Choreo 2026</td>
+<td style="text-align: left;">Edits the 2026 autonomous paths</td>
+<td style="text-align: left;"><a href="https://github.com/SleipnirGroup/Choreo/releases/tag/v2026.0.3">Choreo 2026.0.3</a></td>
+</tr>
+</tbody>
+</table>
+<p>The vendor libraries for these robots are already saved in each project's <code>vendordeps</code> folder, so you do not have to add them again.</p>
+<h2 id="setup-checklist"><strong>Setup Checklist</strong><a class="headerlink" href="#setup-checklist" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><input type="checkbox"/> I know whether my robot uses Systemcore or a roboRIO</li>
+<li class="task-list-item"><input type="checkbox"/> Driver Station installed (FIRST for Systemcore, NI for roboRIO)</li>
+<li class="task-list-item"><input type="checkbox"/> WPILib installed for that robot's year</li>
+<li class="task-list-item"><input type="checkbox"/> Systemcore or roboRIO image matches WPILib</li>
+<li class="task-list-item"><input type="checkbox"/> Phoenix Tuner X installed and device firmware updated</li>
+<li class="task-list-item"><input type="checkbox"/> GitHub Desktop installed and signed in</li>
+<li class="task-list-item"><input type="checkbox"/> Choreo installed, if I work on autonomous</li>
+<li class="task-list-item"><input type="checkbox"/> The robot project builds without errors</li>
+<li class="task-list-item"><input type="checkbox"/> Driver Station connects to the practice robot</li>
+</ul>
+<h2 id="tips-for-rookies"><strong>Tips for Rookies</strong><a class="headerlink" href="#tips-for-rookies" title="Permanent link">&para;</a></h2>
+<p><strong>Do this:</strong></p>
+<ul>
+<li>Check for updates every month during build season</li>
+<li>Test on a practice board before the robot when you can</li>
+<li>Read the whole error message. It usually names the file and line.</li>
+</ul>
+<p><strong>Avoid this:</strong></p>
+<ul>
+<li>Skipping firmware updates, which causes strange bugs</li>
+<li>Installing old versions from saved bookmarks</li>
+<li>Updating anything the night before a competition</li>
+<li>Working directly on competition code without testing</li>
+</ul>
+<div class="admonition note">
+<p class="admonition-title">Coach</p>
+<p><!-- category: real-robot demo opportunity -->
+<strong>Have each student set up a laptop from start to finish.</strong> It takes a meeting, and it means more than one person can rebuild a laptop at an event. Freeze all versions about a week before competition, and write them down.</p>
+</div>
+<h2 id="programming-resources"><strong>Programming Resources</strong><a class="headerlink" href="#programming-resources" title="Permanent link">&para;</a></h2>
+<h3 id="our-code"><strong>Our Code</strong><a class="headerlink" href="#our-code" title="Permanent link">&para;</a></h3>
+<ul>
+<li><a href="https://github.com/CyberCoyotes/2026-Rebuilt">2026 Rebuilt</a>: the 2026 competition robot</li>
+<li><a href="https://github.com/CyberCoyotes/2026-BabyTaz">Baby Taz</a>: the practice robot, where we test ideas. Not everything in it is finished or correct.</li>
+</ul>
+<h3 id="official-documentation"><strong>Official Documentation</strong><a class="headerlink" href="#official-documentation" title="Permanent link">&para;</a></h3>
+<ul>
+<li><a href="https://docs.wpilib.org/en/latest/">WPILib</a></li>
+<li><a href="https://v6.docs.ctr-electronics.com/en/stable/">CTRE Phoenix 6</a></li>
+<li><a href="https://docs.limelightvision.io/">Limelight</a></li>
+<li><a href="https://choreo.autos/">Choreo</a></li>
+</ul>
+<h3 id="command-based-programming-and-motion-control"><strong>Command-Based Programming and Motion Control</strong><a class="headerlink" href="#command-based-programming-and-motion-control" title="Permanent link">&para;</a></h3>
+<ul>
+<li><a href="https://docs.wpilib.org/en/stable/docs/software/commandbased/index.html">Command-Based Programming (WPILib)</a></li>
+<li><a href="https://www.youtube.com/watch?v=wW_djLkD1B8&amp;list=PLmP1wEW3bIBK8TZmPT3gxzRv2V-S4Wrle">FRC 0 to Autonomous (video series)</a></li>
+<li><a href="https://docs.wpilib.org/en/stable/docs/software/advanced-controls/controllers/trapezoidal-profiles.html">Trapezoidal Motion Profiles (WPILib)</a></li>
+<li><a href="https://youtu.be/_bWvXn4ilrY">PID Theory and Robotics Explained (video)</a></li>
+<li><a href="https://docs.wpilib.org/en/stable/docs/software/vision-processing/apriltag/index.html">AprilTag Introduction (WPILib)</a></li>
+</ul>
+<h3 id="example-code"><strong>Example Code</strong><a class="headerlink" href="#example-code" title="Permanent link">&para;</a></h3>
+<ul>
+<li><a href="https://docs.wpilib.org/en/stable/docs/software/examples-tutorials/wpilib-examples.html">WPILib example projects</a></li>
+<li><a href="https://github.com/CrossTheRoadElec/Phoenix6-Examples">CTRE Phoenix 6 examples</a></li>
+</ul>
+<h3 id="community-help"><strong>Community Help</strong><a class="headerlink" href="#community-help" title="Permanent link">&para;</a></h3>
+<ul>
+<li><a href="https://www.chiefdelphi.com/c/technical/programming/">Chief Delphi programming forum</a>: look for the "Open Alliance" and "Everybot" threads each year</li>
+<li><a href="https://discord.gg/frc">FRC Discord</a></li>
+</ul>
+<p>AI assistants such as Claude and ChatGPT can help you research a problem or explain an error. Check what they tell you against the official documentation, especially for 2027, because much of what they learned describes older versions.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.sections", "navigation.top", "search.highlight", "search.suggest", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
