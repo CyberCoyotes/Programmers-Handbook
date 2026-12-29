@@ -29,7 +29,7 @@ flowchart LR
 
 You are at Level 5, outlined in red.
 
-## **Part 1: Command Compositions**
+## **Command Compositions**
 
 Simple commands are building blocks. Compositions combine them into complex behaviors.
 
@@ -142,7 +142,7 @@ Commands.run(() -> motor.set(1.0), subsystem)
     .finallyDo(() -> motor.set(0));  // Runs even if interrupted
 ```
 
-## **Part 2: Advanced Triggers**
+## **Advanced Triggers**
 
 ### **Controller Button Reference**
 
@@ -361,7 +361,7 @@ private void configureBindings() {
 }
 ```
 
-## **Part 3: State Machines in FRC**
+## **State Machines in FRC**
 
 ### **When Do You Need a State Machine?**
 
@@ -695,7 +695,7 @@ Drawing a state diagram helps design your state machine:
 
 **Draw this BEFORE you write code.** It makes everything clearer.
 
-## **Part 4: Lambdas and Method References**
+## **Lambdas and Method References**
 
 ### **Lambda Refresher**
 
@@ -749,7 +749,7 @@ BooleanSupplier b = intake::hasPiece;
 () -> intake.setSpeed(0.5)
 ```
 
-## **Part 5: Enums with Data**
+## **Enums with Data**
 
 Enums can carry configuration data:
 
@@ -823,7 +823,7 @@ operator.a().onTrue(aimAndShoot(shooter, arm, intake, ShooterPreset.SPEAKER_CLOS
 operator.b().onTrue(aimAndShoot(shooter, arm, intake, ShooterPreset.AMP));
 ```
 
-## **Part 6: Autonomous Patterns**
+## **Autonomous Patterns**
 
 ### **Basic Auto with Commands**
 
@@ -934,7 +934,7 @@ public Command getAutonomousCommand() {
     <!-- category: real-robot demo opportunity -->
     **Walk through a full auto routine on the whiteboard before writing a line of code.** List every action in order, then identify which ones can run in parallel ("elevator raises while driving"). Students who plan in English first make far fewer composition mistakes. After the whiteboard session, the code nearly writes itself — each bullet becomes a command, each "while" becomes `Commands.parallel` or `Commands.deadline`.
 
-## **Part 7: Motion Profiling and Feedforward**
+## **Motion Profiling and Feedforward**
 
 Open-loop power commands (just `motor.set(0.5)`) work for simple mechanisms. For an elevator, they don't — gravity pulls it down at different rates depending on position, and slamming to a target at full speed damages hardware. Motion profiling shapes the velocity over time; feedforward estimates the voltage needed to follow that profile.
 
@@ -1028,11 +1028,11 @@ public class ElevatorSubsystem extends SubsystemBase {
 
 ---
 
-## **Part 8: Choreo Trajectory Authoring**
+## **Choreo Trajectory Authoring**
 
 Choreo is a desktop application for designing robot paths. It exports a `.traj` file that your robot code loads and follows. Unlike hand-coded waypoints, Choreo generates time-parameterized trajectories that respect your robot's kinematic constraints.
 
-This part covers how paths fit into your code. For designing good paths, see [Choreo Path Planning](choreo.md).
+This section covers how paths fit into your code. For designing good paths, see [Choreo Path Planning](choreo.md).
 
 ### **Workflow: Design → Export → Deploy → Follow**
 
@@ -1096,7 +1096,7 @@ Commands.sequence(
 
 ---
 
-## **Part 9: Odometry and the Path-Following Feedback Loop**
+## **Odometry and the Path-Following Feedback Loop**
 
 A trajectory describes where the robot *should* be at each point in time. Odometry tracks where it *actually* is. The trajectory follower compares the two and computes velocity corrections.
 
@@ -1157,7 +1157,7 @@ Wheel odometry accumulates error over time from wheel slip, encoder noise, and g
 
 ---
 
-## **Part 10: Fault Handling and Fallback States**
+## **Fault Handling and Fallback States**
 
 A mechanism that silently uses stale or nonsense sensor data is more dangerous than one that stops. Build explicit fault detection and fallback behavior into every mechanism that uses sensors for closed-loop control.
 
@@ -1293,10 +1293,10 @@ States are strings—easy to plot over time. Look for:
 Combine everything from this level: profiled elevator with 6 positions, a coordinated intake, and a sequential autonomous routine that follows two Choreo paths.
 
 **What it demonstrates:**
-- Profiled elevator (Part 7) used as a subsystem with position enum
-- Choreo path following (Part 8) as named commands
+- Profiled elevator ([Motion Profiling and Feedforward](#motion-profiling-and-feedforward)) used as a subsystem with position enum
+- Choreo path following ([Choreo Trajectory Authoring](#choreo-trajectory-authoring)) as named commands
 - `Commands.parallel` for driving + staging simultaneously
-- Fault guard (Part 10) — auto aborts if elevator goes unhealthy
+- Fault guard ([Fault Handling and Fallback States](#fault-handling-and-fallback-states)) — auto aborts if elevator goes unhealthy
 
 ### **`ElevatorCommands.java`**
 

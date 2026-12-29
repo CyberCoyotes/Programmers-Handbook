@@ -2,7 +2,7 @@
 
 **Goal:** Turn your shot checker into a helper that other code can use.  
 **Time:** 60 to 90 minutes, no robot needed  
-**Use:** [Level 1, Part 3](guide-to-java-level-1.md#part-3-methods) and the [Syntax Sheet](java-syntax-sheet.md)  
+**Use:** [Level 1: Methods](guide-to-java-level-1.md#methods) and the [Syntax Sheet](java-syntax-sheet.md)  
 **New words:** [method](glossary.md#m), [parameter](glossary.md#p), [argument](glossary.md#a), [return](glossary.md#r), [void](glossary.md#v)
 
 ## **Warm-up**

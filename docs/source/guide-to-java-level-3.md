@@ -40,7 +40,7 @@ State machines are plain Java, so they are the same in FTC and FRC. Only the har
 | Your robot | What to do |
 | :---- | :---- |
 | 2027 FRC robot (Systemcore) | Use the main examples |
-| This season's FTC robot (Control Hub) | Read Parts 1-5 for the ideas, then use [Current FTC Season](#current-ftc-season) |
+| This season's FTC robot (Control Hub) | Read the main lessons for the ideas, then use [Current FTC Season](#current-ftc-season) |
 | Baby Taz or another roboRIO robot | Read for the ideas, and use the [name table in Level 2](guide-to-java-level-2.md#same-job-different-names) |
 
 !!! warning "2027 code is still in beta"
@@ -48,7 +48,7 @@ State machines are plain Java, so they are the same in FTC and FRC. Only the har
 
 ---
 
-## **Part 1: When Booleans Stop Working**
+## **When Booleans Stop Working**
 
 In Level 2, `hasPiece()` answered one question, and that was enough. Now suppose the intake also needs to hold a piece and score it. You might add a boolean for each:
 
@@ -86,7 +86,7 @@ Three booleans can be combined in eight ways. Only four make sense here: the int
 
 ---
 
-## **Part 2: One Variable, One State**
+## **One Variable, One State**
 
 A **state machine** follows three rules:
 
@@ -162,11 +162,11 @@ public void update() {
 
 Each `case` does two jobs: run the motor, then check for a reason to leave. Don't forget `break`. Without it, Java keeps going into the next case.
 
-**Try this:** Write the `HOLDING` and `SCORING` cases yourself. Then compare them with the full class in Part 3.
+**Try this:** Write the `HOLDING` and `SCORING` cases yourself. Then compare them with the full class in [Requests In, Sensors Decide](#requests-in-sensors-decide).
 
 ---
 
-## **Part 3: Requests In, Sensors Decide**
+## **Requests In, Sensors Decide**
 
 The driver doesn't set the state. The driver **asks**, and the subsystem decides:
 
@@ -309,7 +309,7 @@ public void disabledStart() {
 
 ---
 
-## **Part 4: Two Subsystems That Work Together**
+## **Two Subsystems That Work Together**
 
 Now add an arm. It has three positions, and each one carries its own encoder value:
 
@@ -388,7 +388,7 @@ The driver now needs three buttons, and never has to think about the arm. Press 
 
 ---
 
-## **Part 5: State-Based Autonomous**
+## **State-Based Autonomous**
 
 In Level 2, your auto used a timer. It ejected for one second whether or not the piece came out. Now your robot knows what is happening, so the auto can wait for the real thing.
 
@@ -488,7 +488,7 @@ This auto stays in one place so that you can focus on the steps. Driving along a
 
 ---
 
-## **Part 6: Debugging State Machines**
+## **Debugging State Machines**
 
 ### **Show the State First**
 
@@ -546,7 +546,7 @@ Build the whole robot from this level.
 
 **Before anything moves:** put the robot on blocks, start with the arm stowed, keep hands clear, and have one person ready to disable it.
 
-You already have two of the files: [`IntakeSubsystem`](#part-3-requests-in-sensors-decide) and [`ScorePreloadAuto`](#part-5-state-based-autonomous). Here are the other three.
+You already have two of the files: [`IntakeSubsystem`](#requests-in-sensors-decide) and [`ScorePreloadAuto`](#state-based-autonomous). Here are the other three.
 
 ### **`ArmSubsystem.java`**
 
