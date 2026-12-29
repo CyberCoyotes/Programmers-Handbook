@@ -2,7 +2,7 @@
 
 **Goal:** Store facts about a robot and print a pit report.  
 **Time:** 60 to 90 minutes, no robot needed  
-**Use:** [Level 1, Part 1](guide-to-java-level-1.md#part-1-basic-syntax) and the [Syntax Sheet](java-syntax-sheet.md)  
+**Use:** [Level 1: Basic Syntax](guide-to-java-level-1.md#basic-syntax) and the [Syntax Sheet](java-syntax-sheet.md)  
 **New words:** [variable](glossary.md#v), [data type](glossary.md#d), [String](glossary.md#s), [boolean](glossary.md#b), [assignment](glossary.md#a)
 
 First time here? Do the [laptop setup](challenges.md#set-up-your-laptop-once) first. There is no warm-up today.
@@ -103,7 +103,7 @@ Bumpers secure: true
 
 ## **Stretch**
 
-The robot won 5 of 8 matches. Store both numbers as `int` and print `matchesWon / matchesPlayed`. Predict first. Why is the answer wrong, and how can you fix it? The coach note in [Level 1, Part 1](guide-to-java-level-1.md#operators) can help.
+The robot won 5 of 8 matches. Store both numbers as `int` and print `matchesWon / matchesPlayed`. Predict first. Why is the answer wrong, and how can you fix it? The coach note in [Level 1: Operators](guide-to-java-level-1.md#operators) can help.
 
 ??? note "Coach: answers"
     <!-- category: common student misconception -->

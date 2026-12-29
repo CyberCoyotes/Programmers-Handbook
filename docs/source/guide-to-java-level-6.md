@@ -31,7 +31,7 @@ You are at Level 6, outlined in red.
 
 ---
 
-## **Part 1: How Limelight 4 Sees the Field**
+## **How Limelight 4 Sees the Field**
 
 The Limelight 4 uses a Hailo neural-processing coprocessor to detect AprilTags at high speed. Unlike a laptop-based coprocessor, all computation happens on the camera itself — the robot just reads results over NetworkTables.
 
@@ -87,11 +87,11 @@ public class VisionSubsystem extends SubsystemBase {
 
 ??? info "Current FTC (2026)"
     <!-- category: ecosystem convergence -->
-    **FTC AprilTag detection.** The FTC SDK 10.x includes a built-in `AprilTagProcessor` that returns tag pose in robot-relative coordinates. Limelight 3A and 4 are legal FTC hardware and return data via the same NetworkTables API used in FRC. Field-coordinate pose estimation in FTC is less common than in FRC, but the concepts — tag-to-robot transform, field layout JSON, latency — are identical. If your team uses a Limelight in FTC, everything in Parts 1–3 applies directly.
+    **FTC AprilTag detection.** The FTC SDK 10.x includes a built-in `AprilTagProcessor` that returns tag pose in robot-relative coordinates. Limelight 3A and 4 are legal FTC hardware and return data via the same NetworkTables API used in FRC. Field-coordinate pose estimation in FTC is less common than in FRC, but the concepts — tag-to-robot transform, field layout JSON, latency — are identical. If your team uses a Limelight in FTC, everything in this level through [Fusing Vision Pose with Swerve Odometry](#fusing-vision-pose-with-swerve-odometry) applies directly.
 
 ---
 
-## **Part 2: MegaTag-Style Multi-Tag Solving**
+## **MegaTag-Style Multi-Tag Solving**
 
 A single tag gives an ambiguous 3D pose — from one tag you can't always tell if the camera is close-and-facing-forward or far-and-tilted. Two or more tags eliminate the ambiguity and also produce a more stable XY position estimate.
 
@@ -125,7 +125,7 @@ Multi-tag is worse when:
 
 ---
 
-## **Part 3: Fusing Vision Pose with Swerve Odometry**
+## **Fusing Vision Pose with Swerve Odometry**
 
 `SwerveDrivePoseEstimator` works like `SwerveDriveOdometry` but adds a `addVisionMeasurement()` method that blends in periodic vision corrections using a Kalman filter.
 
@@ -223,7 +223,7 @@ private Matrix<N3, N1> getVisionStdDevs(LimelightHelpers.PoseEstimate estimate) 
 
 ---
 
-## **Part 4: Latency Compensation**
+## **Latency Compensation**
 
 A Limelight measurement takes time to arrive. By the time the robot reads `botpose_wpiblue`, the robot has moved. WPILib's pose estimator automatically back-projects the correction if you pass the correct timestamp.
 
@@ -272,7 +272,7 @@ poseEstimator.addVisionMeasurement(
 
 ---
 
-## **Part 5: Field-Relative Drive and Scoring Commands**
+## **Field-Relative Drive and Scoring Commands**
 
 Field-relative drive means joystick "forward" always moves the robot toward the opposing alliance wall — regardless of which direction the robot is pointing. This requires translating joystick inputs from field coordinates to robot-relative chassis speeds using the robot's current heading.
 
@@ -408,7 +408,7 @@ driver.x().whileTrue(new DriveToNearestScoringLocation(drivetrain));
 
 ---
 
-## **Part 6: Vision-Dropout Recovery and Graceful Degradation**
+## **Vision-Dropout Recovery and Graceful Degradation**
 
 Vision is unreliable during a match — tags are blocked, the camera is bumped, the robot spins too fast for the solver to keep up. The robot must continue to function correctly when vision is unavailable.
 
@@ -493,7 +493,7 @@ private void maybeReseedPose(LimelightHelpers.PoseEstimate estimate) {
 
 ## **Capstone: Vision-Assisted Two-Piece Auto**
 
-This capstone builds a complete two-piece autonomous routine that uses Level 5 path following, motion profiling from Level 5 Part 7, and vision corrections from this level. It degrades gracefully if vision drops out.
+This capstone builds a complete two-piece autonomous routine that uses Level 5 path following, [motion profiling](guide-to-java-level-5.md#motion-profiling-and-feedforward) from Level 5, and vision corrections from this level. It degrades gracefully if vision drops out.
 
 ### **`VisionPoseUpdater.java`**
 

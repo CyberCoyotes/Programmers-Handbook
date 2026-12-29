@@ -1,5 +1,5 @@
 // Level 6 capstone — field-relative scoring command.
-// See: docs/source/guide-to-java-level-6.md — Part 5: Field-Relative Scoring Commands
+// See: docs/source/guide-to-java-level-6.md — Field-Relative Drive and Scoring Commands
 
 package frc.robot.commands;
 

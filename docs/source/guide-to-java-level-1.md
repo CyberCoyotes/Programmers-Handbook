@@ -37,7 +37,7 @@ You are at Level 1, outlined in red.
 !!! tip "Learn by building"
     The [Java Challenges](challenges.md) turn this level into six hands-on sessions. Work through them before the capstone, and keep the [Java Syntax Sheet](java-syntax-sheet.md) next to you.
 
-## **Part 1: Basic Syntax**
+## **Basic Syntax**
 
 These are the building blocks of every Java program.
 
@@ -118,7 +118,7 @@ int score = 100;
 System.out.println("Your score: " + score);
 ```
 
-## **Part 2: Control Flow**
+## **Control Flow**
 
 Control flow determines which code runs and when.
 
@@ -221,7 +221,7 @@ while (count < 5) {
     <!-- category: let them fail here -->
     **Let them write an infinite loop on purpose.** Have students write a while loop that counts up but forget to include the increment (`count = count + 1`). Let the program hang. Then show them Ctrl+C (or the IDE stop button) to recover. Making the program freeze once is worth more than ten warnings. After the experience, the rule — "always change the variable the condition depends on" — is obvious instead of arbitrary.
 
-## **Part 3: Methods**
+## **Methods**
 
 Methods are reusable blocks of code. They help you organize and avoid repetition.
 
@@ -312,7 +312,7 @@ public int x() { }
     <!-- category: real-robot demo opportunity -->
     **Naming habits compound.** The method names here (`startMotor()`, `calculateDistance()`, `isFinished()`) are exactly what students will write in Level 2 and beyond. Show students a snippet of real team code and ask them to read the method calls aloud: `intake.extend()`, `arm.goToScore()`, `drivetrain.stop()`. A subsystem whose method names read like match instructions is a well-designed subsystem. Start building that vocabulary now; it costs nothing and pays off for years.
 
-## **Part 4: Classes and Objects**
+## **Classes and Objects**
 
 This is where Java gets powerful. Classes let you create your own types.
 
@@ -455,7 +455,7 @@ public class Student {
     <!-- category: common student misconception -->
     **Encapsulation is the idea, not just the syntax.** Students often think `private` is about security. The real point is **one class owns one thing**. A `Student` class owns grade data and enforces its own rules about it — nothing outside can corrupt it. In Level 4, this same principle appears as subsystems: a drivetrain subsystem owns its motors and nobody else touches them directly. Students who understand *why* private exists will write better subsystems without having to re-learn the concept.
 
-## **Part 5: Arrays**
+## **Arrays**
 
 Arrays store multiple values of the same type.
 
@@ -550,10 +550,10 @@ You've learned variables, control flow, methods, classes, and arrays. Now combin
 
 **Concepts it uses:**
 
-- Private fields and a constructor (Part 4)
-- Constants instead of magic numbers (Part 1)
-- A method that loops through an array to compute a total (Parts 3 + 5)
-- A conditional return (Part 2)
+- Private fields and a constructor ([Classes and Objects](#classes-and-objects))
+- Constants instead of magic numbers ([Basic Syntax](#basic-syntax))
+- A method that loops through an array to compute a total ([Methods](#methods) and [Arrays](#arrays))
+- A conditional return ([Control Flow](#control-flow))
 
 ### **`MatchScorer.java`**
 

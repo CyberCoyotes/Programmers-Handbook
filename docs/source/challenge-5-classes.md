@@ -2,7 +2,7 @@
 
 **Goal:** Build a hopper that keeps track of its own FUEL.  
 **Time:** 75 to 90 minutes, no robot needed  
-**Use:** [Level 1, Part 4](guide-to-java-level-1.md#part-4-classes-and-objects) and the [Syntax Sheet](java-syntax-sheet.md)  
+**Use:** [Level 1: Classes and Objects](guide-to-java-level-1.md#classes-and-objects) and the [Syntax Sheet](java-syntax-sheet.md)  
 **New words:** [class](glossary.md#c), [object](glossary.md#o), [field](glossary.md#f), [constructor](glossary.md#c), [private](glossary.md#p)
 
 ## **Warm-up**

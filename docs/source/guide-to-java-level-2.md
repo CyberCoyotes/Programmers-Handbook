@@ -36,7 +36,7 @@ FTC and FRC robots are organized the same way, so the lessons are for everyone. 
 | Your robot | What to do |
 | :---- | :---- |
 | 2027 FRC robot (Systemcore) | Use the main examples |
-| This season's FTC robot (Control Hub) | Read Parts 1-6 for the ideas, then type the code in [Current FTC Season](#current-ftc-season) |
+| This season's FTC robot (Control Hub) | Read the main lessons for the ideas, then type the code in [Current FTC Season](#current-ftc-season) |
 | Baby Taz or another roboRIO robot | Read for the ideas. The names are different, and [Same Job, Different Names](#same-job-different-names) shows how. |
 
 !!! warning "2027 code is still in beta"
@@ -50,7 +50,7 @@ FTC and FRC robots are organized the same way, so the lessons are for everyone. 
 
 ---
 
-## **Part 1: The Four Parts of a Robot Program**
+## **The Four Parts of a Robot Program**
 
 You could put a whole robot in one file. It works for a week. Then someone asks where the intake speed is set, and nobody can find it.
 
@@ -98,7 +98,7 @@ The first line of every Java file names its folder, such as `package frc.robot.s
 
 ---
 
-## **Part 2: A Subsystem Owns Its Hardware**
+## **A Subsystem Owns Its Hardware**
 
 Start with an intake that has one motor. The class has two kinds of code: the hardware it owns, and methods that say what the intake can do.
 
@@ -161,7 +161,7 @@ FTC's new motor, the [A301](https://www.firstinspires.org/community-blog/introdu
 
 ---
 
-## **Part 3: Robot Creates Everything Once**
+## **Robot Creates Everything Once**
 
 Each real motor should have exactly one object in your code. `Robot` is where you make them:
 
@@ -193,7 +193,7 @@ The `0` is the controller's port number in the Driver Station. If you do not hav
 
 ---
 
-## **Part 4: An OpMode Is What the Driver Picks**
+## **An OpMode Is What the Driver Picks**
 
 An **OpMode** is one program that you choose on the Driver Station. A robot can have many: a teleop, several autos, and a test for the pit. They all share the same `Robot`.
 
@@ -275,7 +275,7 @@ double trigger = robot.driver.getRightTrigger();
 
 ---
 
-## **Part 5: The Loop Never Waits**
+## **The Loop Never Waits**
 
 `periodic()` runs about 50 times every second. Each time, it looks at the world, gives the motors an order, and finishes. Then it does that again.
 
@@ -333,7 +333,7 @@ That means you can wave a game piece in front of the sensor and watch the value 
 
 ---
 
-## **Part 6: A First Autonomous**
+## **A First Autonomous**
 
 An autonomous mode has the same shape as teleop. The difference is who makes the decisions: a timer or a sensor instead of a driver.
 
@@ -488,7 +488,7 @@ public class Robot extends OpModeRobot {
 
 ### **The OpModes**
 
-Use `DriverTeleop` from [Part 4](#part-4-an-opmode-is-what-the-driver-picks) and `ScorePreloadAuto` from [Part 6](#part-6-a-first-autonomous). **They do not change.** You added a sensor, and only the subsystem had to know how it works.
+Use `DriverTeleop` from [An OpMode Is What the Driver Picks](#an-opmode-is-what-the-driver-picks) and `ScorePreloadAuto` from [A First Autonomous](#a-first-autonomous). **They do not change.** You added a sensor, and only the subsystem had to know how it works.
 
 ### **Try This**
 
