@@ -57,5 +57,5 @@ To run a program, save it in a file with the same name as its class, such as `Ba
 You are ready to move on when you can do the "Done when" list of each challenge without notes. Then:
 
 1. Finish the [Level 1 capstone](guide-to-java-level-1.md#capstone-matchscorer), which adds arrays.
-2. FTC students continue to [Level 2](guide-to-java-level-2.md). FRC students continue to [Level 4](guide-to-java-level-4.md).
+2. Continue to [Level 2](guide-to-java-level-2.md), where FTC and FRC students both learn how a robot program is organized.
 3. State enums wait until [Level 3](guide-to-java-level-3.md), when your robot has more booleans than you can keep straight. Autonomous routines and vision come after that, in [Level 5](guide-to-java-level-5.md) and [Level 6](guide-to-java-level-6.md).

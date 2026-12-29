@@ -145,6 +145,9 @@ The driver input device. FTC: any Android-compatible USB gamepad via the Driver 
 **hardwareMap**
 The FTC SDK object used to retrieve hardware devices by name. Example: `hardwareMap.get(DcMotor.class, "intake")`. The name must match the robot configuration exactly.
 
+**helper method**
+A small method that answers one question or does one small job, so other code is easier to read. Example: `hasPiece()`. Taught in Level 2.
+
 ---
 
 ## I
@@ -185,7 +188,7 @@ Adjusting a vision pose measurement for the time it took the camera to capture a
 A smart camera system for FRC/FTC. The Limelight 4 (with Hailo coprocessor) performs AprilTag 3D pose estimation onboard and publishes results via NetworkTables.
 
 **`LinearOpMode`**
-The FTC SDK base class for programs that run top-to-bottom in a single thread. Most FTC programs use this. Contrast with the iterative `OpMode`.
+The FTC SDK base class for programs that run top-to-bottom, with a loop you write yourself. Most current FTC programs use it. WPILib's OpMode framework has no equivalent.
 
 **logical operator**
 A symbol that works on true-or-false values: `&&` (and), `||` (or), `!` (not).
@@ -216,8 +219,8 @@ An instance of a Java class that bundles data (fields) and behavior (methods). I
 **odometry**
 Estimating the robot's field position by integrating wheel encoder and gyro readings over time. Accumulates error; corrected by vision in Level 6.
 
-**OpMode** (FTC)
-A top-level FTC program, annotated with `@TeleOp` or `@Autonomous`. Appears on the Driver Hub menu. Equivalent concept to an FRC `Robot` class.
+**OpMode**
+One program you can pick on the Driver Station, marked as teleop, autonomous, or a utility. FTC has always used OpModes, and WPILib added them in 2027. Taught in Level 2.
 
 ---
 
@@ -227,7 +230,7 @@ A top-level FTC program, annotated with `@TeleOp` or `@Autonomous`. Appears on t
 A variable in a method's parentheses that receives an input. In `canShoot(double volts, boolean hasPiece)`, the parameters are `volts` and `hasPiece`. Compare with *argument*.
 
 **`periodic()`**
-The WPILib method called every 20 ms on every registered subsystem. Equivalent to the `update()` pattern used in FTC subsystem classes in this handbook.
+A method WPILib calls about every 20 ms. An OpMode has one, and so does every command-based subsystem. Level 3 calls the subsystem version `update()`. It must finish quickly and never wait.
 
 **Phoenix 6**
 CTRE's current Java API for Talon FX, CANcoder, and Pigeon 2. Uses control-request objects (`DutyCycleOut`, `PositionVoltage`) passed to `motor.setControl()`.
@@ -277,7 +280,7 @@ Belongs to the class itself instead of to one object. `main` is static, and so a
 A data type for text, written in double quotes: `"Baby Taz"`. The S is a capital letter.
 
 **subsystem**
-A class that owns all hardware for one robot mechanism and exposes intent-based methods (`intake()`, `stop()`). In FRC, extends `SubsystemBase`. In FTC (this handbook), a plain class with an `update()` method.
+A class that owns all hardware for one robot mechanism and exposes intent-based methods (`intake()`, `stop()`). In Levels 2 and 3 it is a plain class. In command-based code, it extends `SubsystemBase`.
 
 **swerve drive**
 A drivetrain where each wheel module can rotate independently, allowing the robot to translate in any direction while facing any heading.
@@ -299,7 +302,10 @@ A CTRE brushless motor controller with a built-in encoder, compatible with Krake
 The 2:15 driver-controlled period of an FRC match (or 1:30 in FTC) following autonomous.
 
 **telemetry**
-Data displayed on the Driver Hub screen (FTC) or SmartDashboard/Shuffleboard (FRC) during a match. Used for debugging and driver feedback.
+Data sent from the robot to a screen, used for debugging and driver feedback. FTC shows it on the Driver Hub. In FRC, use a dashboard such as Elastic or AdvantageScope.
+
+**throttle**
+How hard a motor is told to run, from `-1.0` (full reverse) to `1.0` (full forward). WPILib 2027 uses `setThrottle()`. Older code uses `set()`, and the FTC SDK uses `setPower()`.
 
 **`TrapezoidProfile`**
 A WPILib motion profile that limits acceleration and velocity to produce a smooth trapezoidal velocity curve, preventing mechanical shock on position-controlled mechanisms.

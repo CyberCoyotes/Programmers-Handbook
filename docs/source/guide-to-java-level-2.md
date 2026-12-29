@@ -1,11 +1,13 @@
-# **Guide to Java \- Level 2: FTC Basics**
+# **Guide to Java \- Level 2: Robot Code Organization**
 
 ## **Who Is This For?**
 
-Middle school FTC students who have completed **Level 1: Java Foundations**. This guide bridges pure Java knowledge into FTC robot programming.  
-**Prerequisites:** Java basics (Level 1 or equivalent — a class, self-taught, or prior experience)  
+FTC and FRC students who have completed **Level 1: Java Foundations** or the [Java Challenges](challenges.md). You know variables, methods, and classes. Now you'll use them to organize a robot.  
+**Prerequisites:** Java basics (Level 1 or equivalent: a class, self-taught, or prior experience)  
 **Time to Complete:** 2-3 weeks alongside robot build  
 **Reference:** [Glossary](glossary.md)
+
+By the end, you'll have written a robot program with one working mechanism, a teleop mode, and a first autonomous mode.
 
 ## **Your Learning Path**
 
@@ -27,588 +29,689 @@ flowchart LR
 
 You are at Level 2, outlined in red.
 
-**Already know Java?** Skip to Part 2 and start learning FTC-specific patterns.
+## **Which Robot Are You Using?**
+
+FTC and FRC robots are organized the same way, so the lessons are for everyone. The main examples use WPILib 2027 on a Systemcore robot. Check this table before you type any code:
+
+| Your robot | What to do |
+| :---- | :---- |
+| 2027 FRC robot (Systemcore) | Use the main examples |
+| This season's FTC robot (Control Hub) | Read Parts 1-6 for the ideas, then type the code in [Current FTC Season](#current-ftc-season) |
+| Baby Taz or another roboRIO robot | Read for the ideas. The names are different, and [Same Job, Different Names](#same-job-different-names) shows how. |
+
+!!! warning "2027 code is still in beta"
+    These examples were checked against the WPILib `2027.1-1.1-beta` source on December 28, 2026. Names can still change before the final release.
+
+??? info "What about FTC on Systemcore?"
+    <!-- category: ecosystem convergence -->
+    FTC teams [can compete with Systemcore starting in the 2027-28 season](https://www.firstinspires.org/community-blog/control-system-update-first-tech-challenge-edition). The current system stays legal through at least 2030-31.
+
+    We have not found a FIRST page that says which code framework FTC teams will use on it. WPILib's [OpMode design](https://github.com/wpilibsuite/allwpilib/blob/v2027.1-1.1-beta/design-docs/opmodes.md) was written with both FTC and FRC teams in mind, so it is our best guess. The ideas in this level carry over either way.
 
 ---
 
-## **Part 1: FTC Project Structure**
+## **Part 1: The Four Parts of a Robot Program**
 
-### **How FTC Code is Organized**
+You could put a whole robot in one file. It works for a week. Then someone asks where the intake speed is set, and nobody can find it.
+
+Instead, give each job its own place:
 
 ```mermaid
-flowchart TD
-    A["TeamCode/java/org/firstinspires/ftc/teamcode"]
-    B["TeleOp/<br/>Driver-controlled programs"]
-    C["Autonomous/<br/>Self-driving programs"]
-    D["Subsystems/<br/>Reusable mechanism code"]
-    E["MainTeleOp.java"]
-    F["RedLeft.java"]
-    G["Intake.java"]
+%%{init: {"flowchart": {"rankSpacing": 30, "padding": 8}}}%%
+flowchart LR
+    A["<div style='width:110px'>OpMode<br/>what the driver<br/>picks</div>"]
+    B["<div style='width:110px'>Robot<br/>owns the<br/>subsystems</div>"]
+    C["<div style='width:110px'>Subsystem<br/>one<br/>mechanism</div>"]
+    D["<div style='width:110px'>Hardware<br/>motors and<br/>sensors</div>"]
 
-    A --> B --> E
-    A --> C --> F
-    A --> D --> G
+    A --> B --> C --> D
 ```
 
-### **The OpMode: Your Robot's Brain**
-
-Every FTC program is an **OpMode**. There are two types:
-
-| Type | When to Use | How It Works |
+| Part | Its job | Example |
 | :---- | :---- | :---- |
-| `LinearOpMode` | Most programs | Runs top-to-bottom like normal code |
-| `OpMode` | Advanced (iterative) | Runs in a loop like a game engine |
+| **OpMode** | Decides what the robot should do right now | `DriverTeleop`, `ScorePreloadAuto` |
+| **Robot** | Creates each subsystem once and shares it | `Robot` |
+| **Subsystem** | Controls one mechanism | `IntakeSubsystem` |
+| **Hardware** | Moves and measures | A motor, a beam break sensor |
 
-**Start with `LinearOpMode`** — it's easier to understand.
+Each part talks only to the next one. An OpMode says "intake." It never says "motor 20, 50% power."
 
-??? info "Current FTC (2026)"
-    <!-- category: ecosystem convergence -->
-    **`LinearOpMode` and the converging ecosystem.** Current FTC programs extend `LinearOpMode` and put everything inside a single `runOpMode()` method. As FTC converges with the WPILib ecosystem, the program structure will shift to separate lifecycle methods — `init()`, `periodic()`, `teleopPeriodic()`, `autonomousPeriodic()` — matching what FRC teams write today. The concepts are identical: setup before the match, a loop during the match, a stop at the end. Only the method names and structure change. When you reach Level 4, this pattern will feel familiar.
+In a project, that looks like this:
+
+```text
+src/main/java/frc/robot/
+├── Robot.java
+├── opmodes/
+│   ├── DriverTeleop.java
+│   └── ScorePreloadAuto.java
+└── subsystems/
+    └── IntakeSubsystem.java
+```
+
+The first line of every Java file names its folder, such as `package frc.robot.subsystems;`. If your project starts with something other than `frc.robot`, use that instead.
+
+!!! note "Coach"
+    <!-- category: real-robot demo opportunity -->
+    **Act it out before you code it.** Give four students the four jobs. The OpMode student may only talk to Robot, and only the Subsystem student may touch the motor. Ask for "intake," then ask for "stop." Then ask who has to change if the motor is replaced. Only one person raises a hand, and that is the reason for the whole structure.
+
+**Try this:** List the mechanisms on your robot. Each one will become a subsystem. Then write two things that each one does.
 
 ---
 
-## **Part 2: LinearOpMode Structure**
+## **Part 2: A Subsystem Owns Its Hardware**
 
-### **The Basic Template**
+Start with an intake that has one motor. The class has two kinds of code: the hardware it owns, and methods that say what the intake can do.
 
 ```java
-package org.firstinspires.ftc.teamcode;
+package frc.robot.subsystems;
 
-import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.hardware.DcMotor;
+import com.ctre.phoenix6.CANBus;
+import com.ctre.phoenix6.hardware.TalonFX;
+import org.wpilib.hardware.bus.CANPort;
 
-@TeleOp(name = "My First TeleOp")
-public class MyFirstTeleOp extends LinearOpMode {
-    
-    // Declare hardware here
-    private DcMotor leftMotor;
-    private DcMotor rightMotor;
-    
+public class IntakeSubsystem {
+
+    private static final int MOTOR_ID = 20;  // match Tuner X
+    private static final double INTAKE_THROTTLE = 0.5;
+    private static final double EJECT_THROTTLE = -0.5;
+
+    private final CANBus canBus = new CANBus(CANPort.CAN_S2);
+    private final TalonFX motor = new TalonFX(MOTOR_ID, canBus);
+
+    public void intake() {
+        motor.setThrottle(INTAKE_THROTTLE);
+    }
+
+    public void eject() {
+        motor.setThrottle(EJECT_THROTTLE);
+    }
+
+    public void stop() {
+        motor.setThrottle(0);
+    }
+}
+```
+
+Look at three things:
+
+- **The motor is `private`.** No other file can change it by surprise.
+- **The methods say what the robot does.** `intake()` still makes sense if you replace the motor next week.
+- **The numbers have names.** To change the intake speed, you change one line at the top.
+
+**Throttle** runs from `-1.0` (full reverse) through `0` (stop) to `1.0` (full forward).
+
+### **FTC and FRC Differ in the Hardware Lines**
+
+The biggest difference between an FTC subsystem and an FRC subsystem is the lines that touch hardware:
+
+| Motor and controller | Create it | Run it at half speed |
+| :---- | :---- | :---- |
+| Kraken, Systemcore | `new TalonFX(20, new CANBus(CANPort.CAN_S2))` | `motor.setThrottle(0.5)` |
+| Kraken, roboRIO (2026) | `new TalonFX(20)` | `motor.set(0.5)` |
+| FTC motor, REV Expansion Hub plugged into Systemcore | `new ExpansionHubMotor(0, 0)` | `motor.setThrottle(0.5)` |
+| FTC motor, Control Hub (this season) | `hardwareMap.get(DcMotor.class, "intake")` | `motor.setPower(0.5)` |
+
+FTC's new motor, the [A301](https://www.firstinspires.org/community-blog/introducing-the-first-a301), is not in the table. The WPILib 2027 beta we checked has no class for it.
+
+!!! note "Coach"
+    <!-- category: common student misconception -->
+    **Watch for a public `setPower(double)` on a subsystem.** It looks flexible, but it moves the decision about speed back into the OpMode. Ask the student, "What does the robot do when you call this?" If the answer is a number, the method needs a better name.
+
+**Try this:** Add a `slowIntake()` method that runs the motor at 25%. Give the number a name.
+
+---
+
+## **Part 3: Robot Creates Everything Once**
+
+Each real motor should have exactly one object in your code. `Robot` is where you make them:
+
+```java
+package frc.robot;
+
+import frc.robot.subsystems.IntakeSubsystem;
+import org.wpilib.driverstation.XboxController;
+import org.wpilib.framework.OpModeRobot;
+
+public class Robot extends OpModeRobot {
+
+    public final IntakeSubsystem intake = new IntakeSubsystem();
+    public final XboxController driver = new XboxController(0);
+}
+```
+
+`extends OpModeRobot` means your class starts with everything WPILib already wrote for running a robot. You add the parts that belong to *your* robot.
+
+The subsystem is `public` so that every OpMode can use it. The motor inside is still `private`.
+
+The `0` is the controller's port number in the Driver Station. If you do not have an Xbox controller, WPILib also has a general `Gamepad` class.
+
+!!! note "Coach"
+    <!-- category: common student misconception -->
+    **"Why can't I write `new IntakeSubsystem()` in my OpMode?"** Then two objects would control one motor, and each would give it different orders. Teleop and auto should share the one that `Robot` made. Expect this question again in Level 4, where the scheduler depends on it.
+
+**Try this:** Suppose your robot also has an arm. Write the one line you would add to `Robot`.
+
+---
+
+## **Part 4: An OpMode Is What the Driver Picks**
+
+An **OpMode** is one program that you choose on the Driver Station. A robot can have many: a teleop, several autos, and a test for the pit. They all share the same `Robot`.
+
+```java
+package frc.robot.opmodes;
+
+import frc.robot.Robot;
+import org.wpilib.opmode.PeriodicOpMode;
+import org.wpilib.opmode.Teleop;
+
+@Teleop(name = "Driver Teleop")
+public class DriverTeleop extends PeriodicOpMode {
+
+    private final Robot robot;
+
+    public DriverTeleop(Robot robot) {
+        this.robot = robot;
+    }
+
     @Override
-    public void runOpMode() {
-        // INIT PHASE: Runs once when you press INIT
-        leftMotor = hardwareMap.get(DcMotor.class, "leftMotor");
-        rightMotor = hardwareMap.get(DcMotor.class, "rightMotor");
-        
-        telemetry.addData("Status", "Initialized");
-        telemetry.update();
-        
-        // Wait for driver to press START
-        waitForStart();
-        
-        // RUN PHASE: Runs after START is pressed
-        while (opModeIsActive()) {
-            // Your teleop code goes here
-            // This loop runs over and over until STOP
-            
-            double drive = -gamepad1.left_stick_y;
-            double turn = gamepad1.right_stick_x;
-            
-            leftMotor.setPower(drive + turn);
-            rightMotor.setPower(drive - turn);
-            
-            telemetry.addData("Drive", drive);
-            telemetry.addData("Turn", turn);
-            telemetry.update();
+    public void periodic() {
+        if (robot.driver.getAButton()) {
+            robot.intake.intake();
+        } else if (robot.driver.getBButton()) {
+            robot.intake.eject();
+        } else {
+            robot.intake.stop();
         }
+    }
+
+    @Override
+    public void end() {
+        robot.intake.stop();
     }
 }
 ```
 
 ### **Breaking It Down**
 
-**1\. Annotations tell FTC what kind of program this is:**
+**1\. The annotation puts it on the Driver Station.**
+
+| Annotation | Where it appears |
+| :---- | :---- |
+| `@Teleop` | Driver-controlled modes |
+| `@Autonomous` | Autonomous modes |
+| `@Utility` | Tests and tools for the pit |
+
+**2\. The constructor receives the robot.** WPILib makes your OpMode when you select it and hands it the one `Robot`. You save it in a field so that the other methods can use it.
+
+**3\. WPILib calls your methods at the right time.** You never call them yourself.
+
+| Method | When it runs | Use it to |
+| :---- | :---- | :---- |
+| Constructor | You select the OpMode | Save the robot |
+| `start()` | Once, when the robot is enabled | Restart a timer |
+| `periodic()` | Every 20 ms while enabled | Read the controller and act |
+| `end()` | Once, when the robot is disabled or the mode changes | Stop the motors |
+
+### **Reading the Controller**
 
 ```java
-@TeleOp(name = "My First TeleOp")    // Shows up in TeleOp menu
-// OR
-@Autonomous(name = "Red Left Auto")  // Shows up in Autonomous menu
-```
+// Buttons are true or false
+boolean aPressed = robot.driver.getAButton();
+boolean bumperPressed = robot.driver.getRightBumperButton();
 
-**2\. Hardware declaration (before runOpMode):**
+// Sticks are -1.0 to 1.0, and pushing forward is NEGATIVE
+double forward = -robot.driver.getLeftY();
+double turn = robot.driver.getRightX();
 
-```java
-private DcMotor leftMotor;  // Declare the variable
-```
-
-**3\. Hardware initialization (inside runOpMode, before waitForStart):**
-
-```java
-leftMotor = hardwareMap.get(DcMotor.class, "leftMotor");
-// The string "leftMotor" must match the name in your robot configuration!
-```
-
-!!! note "Coach"
-    <!-- category: hardware-specific gotcha -->
-    **Hardware names are case-sensitive and must be exact.** `"leftMotor"`, `"LeftMotor"`, and `"left_motor"` are three different names to the SDK. Students will stare at perfectly correct code that does nothing because the string in `hardwareMap.get()` doesn't match what was typed into the Driver Hub configuration. Before every practice session with new students, verify the robot config together. As a diagnostic habit, have students add a `telemetry.addData("Status", "Hardware OK")` line immediately after all `hardwareMap.get()` calls — if it appears on screen, initialization succeeded.
-
-**4\. The main loop:**
-
-```java
-while (opModeIsActive()) {
-    // This runs over and over (about 50 times per second)
-    // Put your teleop control code here
-}
-```
-
-!!! note "Coach"
-    <!-- category: common student misconception -->
-    **Forgetting `while (opModeIsActive())` is the most common first-session mistake.** Without the loop, the code runs the gamepad line exactly once and then the program ends — the robot does nothing when the student pushes the stick. When this happens, resist the urge to point it out immediately. Let the student add telemetry to see what's executing, then ask: "how many times does this line run?" That question usually gets them to the answer faster than telling them.
-
----
-
-## **Part 3: Hardware Basics**
-
-### **Motors**
-
-```java
-// Declaration
-private DcMotor motor;
-
-// Initialization
-motor = hardwareMap.get(DcMotor.class, "motorName");
-
-// Basic control
-motor.setPower(0.5);   // 50% forward
-motor.setPower(-0.5);  // 50% backward
-motor.setPower(0);     // Stop
-
-// Direction
-motor.setDirection(DcMotor.Direction.REVERSE);  // Flip direction
-
-// Braking behavior
-motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);  // Stops quickly
-motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);  // Coasts to stop
-```
-
-### **Servos**
-
-```java
-// Declaration
-private Servo servo;
-
-// Initialization
-servo = hardwareMap.get(Servo.class, "servoName");
-
-// Control (position 0.0 to 1.0)
-servo.setPosition(0.0);   // One extreme
-servo.setPosition(0.5);   // Middle
-servo.setPosition(1.0);   // Other extreme
-```
-
-### **Gamepad Input**
-
-```java
-// Joysticks (return -1.0 to 1.0)
-double leftY = gamepad1.left_stick_y;    // Up = negative, Down = positive
-double leftX = gamepad1.left_stick_x;    // Left = negative, Right = positive
-double rightY = gamepad1.right_stick_y;
-double rightX = gamepad1.right_stick_x;
-
-// Buttons (return true or false)
-boolean aPressed = gamepad1.a;
-boolean bPressed = gamepad1.b;
-boolean xPressed = gamepad1.x;
-boolean yPressed = gamepad1.y;
-
-// Bumpers and triggers
-boolean leftBumper = gamepad1.left_bumper;
-boolean rightBumper = gamepad1.right_bumper;
-float leftTrigger = gamepad1.left_trigger;   // 0.0 to 1.0
-float rightTrigger = gamepad1.right_trigger; // 0.0 to 1.0
-
-// D-pad
-boolean dpadUp = gamepad1.dpad_up;
-boolean dpadDown = gamepad1.dpad_down;
-boolean dpadLeft = gamepad1.dpad_left;
-boolean dpadRight = gamepad1.dpad_right;
+// Triggers are 0.0 to 1.0
+double trigger = robot.driver.getRightTrigger();
 ```
 
 !!! note "Coach"
     <!-- category: hardware-specific gotcha -->
-    **Joystick Y-axis is inverted — always.** Pushing the stick forward returns a *negative* value. Every student discovers this the first time they push forward and the robot drives backward. Let them hit it. When they do, show them the one-character fix: `double drive = -gamepad1.left_stick_y;`. Negating the input is a permanent habit — it applies to every robot they will ever program.
+    **Pushing a stick forward returns a negative number, in FTC and in FRC.** Every student finds this the first time they push forward and the robot drives backward. Let them find it. Then show the one-character fix: the minus sign in `-robot.driver.getLeftY()`.
 
-??? info "Current FTC (2026)"
-    <!-- category: ecosystem convergence -->
-    **Buttons as booleans vs. Triggers.** In current FTC, `gamepad1.a` returns a plain `boolean`. In FRC and the converging FTC ecosystem, controller inputs are wrapped as `Trigger` objects: `new JoystickButton(controller, 1).onTrue(someCommand)`. The underlying idea is the same — detect a button press, do something — but the API becomes composable and declarative instead of imperative. When you reach Level 4, the boolean checks you learned here will map directly onto Trigger bindings.
-
-### **Telemetry (Driver Station Display)**
-
-```java
-// Add data to display
-telemetry.addData("Label", value);
-telemetry.addData("Motor Power", motor.getPower());
-telemetry.addData("Button A", gamepad1.a);
-
-// Must call update() to actually show it!
-telemetry.update();
-```
-
-!!! note "Coach"
-    <!-- category: common student misconception -->
-    **`telemetry.update()` must be called to push data to the screen.** `addData()` only queues the data; `update()` sends it. Students who forget this see a blank Driver Station display and assume their sensors are broken. Telemetry is your primary debugging tool for robot code — teach students to instrument everything from the start: motor powers, gamepad values, sensor readings, state flags. A robot you can observe is a robot you can debug.
+**Try this:** Bind your `slowIntake()` method to the Y button. Where in the `if/else` chain does it go? What happens if the driver holds A and Y together?
 
 ---
 
-## **Part 4: Common Patterns**
+## **Part 5: The Loop Never Waits**
 
-### **Tank Drive**
+`periodic()` runs about 50 times every second. Each time, it looks at the world, gives the motors an order, and finishes. Then it does that again.
 
-Each joystick controls one side of the robot:
+So a loop method must finish quickly. This one doesn't:
 
 ```java
-while (opModeIsActive()) {
-    double leftPower = -gamepad1.left_stick_y;
-    double rightPower = -gamepad1.right_stick_y;
-    
-    leftMotor.setPower(leftPower);
-    rightMotor.setPower(rightPower);
+// Do not do this
+@Override
+public void periodic() {
+    if (robot.driver.getAButton()) {
+        while (robot.intake.noPiece()) {
+            robot.intake.intake();   // stuck here until a piece arrives
+        }
+        robot.intake.stop();
+    }
 }
 ```
 
-### **Arcade Drive**
+If a piece never arrives, this loop never ends. The robot stops reading the controller, so the driver can't steer or let go of the button. A `sleep()` or a delay causes the same problem.
 
-One joystick controls forward/back and turning:
-
-```java
-while (opModeIsActive()) {
-    double drive = -gamepad1.left_stick_y;  // Forward/back
-    double turn = gamepad1.right_stick_x;   // Turning
-    
-    leftMotor.setPower(drive + turn);
-    rightMotor.setPower(drive - turn);
-}
-```
-
-### **Button-Controlled Mechanism**
+Let the 20 ms loop do the repeating, and ask the question once each time through:
 
 ```java
-while (opModeIsActive()) {
-    if (gamepad1.a) {
-        intakeMotor.setPower(1.0);  // Run intake while A held
-    } else if (gamepad1.b) {
-        intakeMotor.setPower(-1.0); // Reverse while B held
+// Do this
+@Override
+public void periodic() {
+    if (robot.driver.getAButton() && robot.intake.noPiece()) {
+        robot.intake.intake();
     } else {
-        intakeMotor.setPower(0);    // Stop when nothing pressed
+        robot.intake.stop();
     }
 }
 ```
 
-!!! note "Coach"
-    <!-- category: common student misconception -->
-    **This if/else chain works for 2-3 states. Then it gets painful.** Add a third mode ("hold with gentle reverse power"), a fourth ("slow intake for delicate pieces"), and a need to track the *last* action after you release the button — and the inline if/else becomes unreadable fast. Level 3 solves this with a state machine: an enum field that tracks the current mode, and methods that set it. The pattern you're seeing here is the *problem* that Level 3 addresses. When students write code that feels tangled, remind them Level 3 has the answer.
-
-### **Toggle with Button Press**
-
-```java
-boolean clawOpen = false;
-boolean lastButtonState = false;
-
-while (opModeIsActive()) {
-    boolean currentButtonState = gamepad1.x;
-    
-    // Detect when button is first pressed (not held)
-    if (currentButtonState && !lastButtonState) {
-        clawOpen = !clawOpen;  // Toggle the state
-    }
-    lastButtonState = currentButtonState;
-    
-    // Set servo based on state
-    if (clawOpen) {
-        clawServo.setPosition(0.7);
-    } else {
-        clawServo.setPosition(0.3);
-    }
-}
-```
-
----
-
-## **Part 5: Basic Autonomous**
-
-### **Time-Based Movement**
-
-```java
-@Autonomous(name = "Simple Auto")
-public class SimpleAuto extends LinearOpMode {
-    
-    private DcMotor leftMotor;
-    private DcMotor rightMotor;
-    
-    @Override
-    public void runOpMode() {
-        leftMotor = hardwareMap.get(DcMotor.class, "leftMotor");
-        rightMotor = hardwareMap.get(DcMotor.class, "rightMotor");
-        
-        waitForStart();
-        
-        // Drive forward for 2 seconds
-        leftMotor.setPower(0.5);
-        rightMotor.setPower(0.5);
-        sleep(2000);  // Wait 2000 milliseconds (2 seconds)
-        
-        // Stop
-        leftMotor.setPower(0);
-        rightMotor.setPower(0);
-        
-        // Turn right for 1 second
-        leftMotor.setPower(0.5);
-        rightMotor.setPower(-0.5);
-        sleep(1000);
-        
-        // Stop
-        leftMotor.setPower(0);
-        rightMotor.setPower(0);
-    }
-}
-```
-
-### **Helper Methods for Cleaner Code**
-
-```java
-@Autonomous(name = "Better Auto")
-public class BetterAuto extends LinearOpMode {
-    
-    private DcMotor leftMotor;
-    private DcMotor rightMotor;
-    
-    @Override
-    public void runOpMode() {
-        leftMotor = hardwareMap.get(DcMotor.class, "leftMotor");
-        rightMotor = hardwareMap.get(DcMotor.class, "rightMotor");
-        
-        waitForStart();
-        
-        // Now autonomous reads like a story!
-        driveForward(0.5, 2000);
-        turnRight(0.5, 1000);
-        driveForward(0.5, 1500);
-        stopMotors();
-    }
-    
-    // Helper methods
-    private void driveForward(double power, long milliseconds) {
-        leftMotor.setPower(power);
-        rightMotor.setPower(power);
-        sleep(milliseconds);
-    }
-    
-    private void turnRight(double power, long milliseconds) {
-        leftMotor.setPower(power);
-        rightMotor.setPower(-power);
-        sleep(milliseconds);
-    }
-    
-    private void turnLeft(double power, long milliseconds) {
-        leftMotor.setPower(-power);
-        rightMotor.setPower(power);
-        sleep(milliseconds);
-    }
-    
-    private void stopMotors() {
-        leftMotor.setPower(0);
-        rightMotor.setPower(0);
-    }
-}
-```
+**Replace "wait until" with "check every time."** This is the biggest change from the programs you wrote in Level 1. You'll add `noPiece()` to the intake in the capstone.
 
 !!! note "Coach"
     <!-- category: let them fail here -->
-    **Let them use time-based auto and watch it fail at a scrimmage.** At a practice event, battery voltage drops through the match, the field surface varies, and the robot ends up a tile off. Resist the urge to warn them beforehand. After the mismatch, ask: "what measurement would have helped?" That question gets students to encoders and state-based auto on their own. A lesson learned by watching the robot go the wrong way is remembered all season.
+    **Let them freeze a robot that is safely on blocks.** Have the student run the `while` version with no game piece, then try to use another button. Ask, "Which line is the robot on right now?" Keep a hand on the disable key. This is worth five minutes, because a frozen loop is the bug behind many "the robot stopped responding" reports.
+
+### **Seeing Inside the Loop: Telemetry**
+
+Telemetry sends values from the robot to your dashboard. `robotPeriodic()` is a good place for it, because it runs every loop, even while the robot is disabled:
+
+```java
+@Override
+public void robotPeriodic() {
+    Telemetry.log("Intake/Has Piece", intake.hasPiece());
+}
+```
+
+That means you can wave a game piece in front of the sensor and watch the value change before you enable the robot.
+
+**Try this:** Log the driver's left stick value. Push the stick forward and check the sign.
 
 ---
 
-## **Part 6: Organizing Your Code**
+## **Part 6: A First Autonomous**
 
-### **Creating a Subsystem Class**
+An autonomous mode has the same shape as teleop. The difference is who makes the decisions: a timer or a sensor instead of a driver.
 
-As your robot gets more complex, organize mechanisms into their own classes:
+This one pushes out a game piece that was loaded before the match:
 
 ```java
-// Intake.java
-package org.firstinspires.ftc.teamcode.Subsystems;
+package frc.robot.opmodes;
 
-import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.HardwareMap;
+import frc.robot.Robot;
+import org.wpilib.opmode.Autonomous;
+import org.wpilib.opmode.PeriodicOpMode;
+import org.wpilib.system.Timer;
 
-public class Intake {
-    private DcMotor intakeMotor;
-    
-    // Constructor - sets up the hardware
-    public Intake(HardwareMap hardwareMap) {
-        intakeMotor = hardwareMap.get(DcMotor.class, "intake");
+@Autonomous(name = "Score Preload")
+public class ScorePreloadAuto extends PeriodicOpMode {
+
+    private static final double EJECT_SECONDS = 1.0;
+
+    private final Robot robot;
+    private final Timer timer = new Timer();
+
+    public ScorePreloadAuto(Robot robot) {
+        this.robot = robot;
     }
-    
-    // Methods - what the intake can do
-    public void intake() {
-        intakeMotor.setPower(1.0);
+
+    @Override
+    public void start() {
+        timer.restart();
     }
-    
-    public void outtake() {
-        intakeMotor.setPower(-1.0);
+
+    @Override
+    public void periodic() {
+        if (timer.hasElapsed(EJECT_SECONDS)) {
+            robot.intake.stop();
+        } else {
+            robot.intake.eject();
+        }
     }
-    
-    public void stop() {
-        intakeMotor.setPower(0);
+
+    @Override
+    public void end() {
+        robot.intake.stop();
     }
 }
 ```
 
-### **Using the Subsystem in an OpMode**
+There is no `sleep(1000)`. `start()` restarts the timer. Then every loop asks, "Has one second passed yet?"
+
+### **Why Time-Based Autos Break**
+
+A timer does not know what happened. If the piece jams, the auto still stops after one second. If you drive for two seconds, you go farther on a full battery than on a tired one.
+
+A sensor can tell you what really happened. In Level 3 you'll build an auto that uses sensors to move from step to step. Smooth driving paths come in [Level 5](guide-to-java-level-5.md).
+
+!!! note "Coach"
+    <!-- category: let them fail here -->
+    **Let them use a time-based auto and watch it miss.** Run it on a full battery, then on a tired one, and mark both results with tape. Then ask, "What could the robot have measured?" That question leads students to sensors without a lecture.
+
+**Try this:** Change the auto so that it stops when the piece is gone *or* when one second has passed, whichever comes first.
+
+---
+
+## **Capstone: An Intake That Knows When It's Full**
+
+Put all four parts together. Your intake gets a **beam break**, a sensor that notices when something blocks its light.
+
+**The task:**
+
+- Hold **A** to intake. The motor stops by itself when a piece arrives.
+- Hold **B** to eject.
+- Let go of both, and the intake stops.
+- The dashboard shows whether the robot has a piece.
+- An autonomous mode ejects a preloaded piece.
+
+**Before anything moves:** put the robot on blocks, keep hands and sleeves clear, and have one person ready to disable it.
+
+### **`IntakeSubsystem.java`**
+
+The new idea is a **helper method**, `hasPiece()`. It turns a confusing sensor reading into a question anyone can read.
 
 ```java
-@TeleOp(name = "Organized TeleOp")
-public class OrganizedTeleOp extends LinearOpMode {
-    
-    private Intake intake;  // Use your subsystem class
-    
-    @Override
-    public void runOpMode() {
-        intake = new Intake(hardwareMap);  // Create the subsystem
-        
-        waitForStart();
-        
-        while (opModeIsActive()) {
-            // Clean, readable code!
-            if (gamepad1.a) {
-                intake.intake();
-            } else if (gamepad1.b) {
-                intake.outtake();
-            } else {
-                intake.stop();
-            }
+package frc.robot.subsystems;
+
+import com.ctre.phoenix6.CANBus;
+import com.ctre.phoenix6.hardware.TalonFX;
+import org.wpilib.hardware.bus.CANPort;
+import org.wpilib.hardware.discrete.DigitalInput;
+
+public class IntakeSubsystem {
+
+    private static final int MOTOR_ID = 20;          // match Tuner X
+    private static final int BEAM_BREAK_PORT = 0;
+    private static final double INTAKE_THROTTLE = 0.5;
+    private static final double EJECT_THROTTLE = -0.5;
+
+    private final CANBus canBus = new CANBus(CANPort.CAN_S2);
+    private final TalonFX motor = new TalonFX(MOTOR_ID, canBus);
+    private final DigitalInput beamBreak = new DigitalInput(BEAM_BREAK_PORT);
+
+    // --- What the intake can do ---
+    public void intake() {
+        if (hasPiece()) {
+            stop();  // already full, so protect the piece and the motor
+        } else {
+            motor.setThrottle(INTAKE_THROTTLE);
         }
+    }
+
+    public void eject() {
+        motor.setThrottle(EJECT_THROTTLE);
+    }
+
+    public void stop() {
+        motor.setThrottle(0);
+    }
+
+    // --- What the intake knows ---
+    public boolean hasPiece() {
+        return !beamBreak.get();  // the sensor reads false when the beam is blocked
+    }
+
+    public boolean noPiece() {
+        return !hasPiece();
+    }
+}
+```
+
+The `!` matters. This sensor reads `true` when its light gets through, which means there is *no* piece. The helper hides that detail in one place, so nobody else has to remember it.
+
+### **`Robot.java`**
+
+```java
+package frc.robot;
+
+import frc.robot.subsystems.IntakeSubsystem;
+import org.wpilib.driverstation.XboxController;
+import org.wpilib.framework.OpModeRobot;
+import org.wpilib.telemetry.Telemetry;
+
+public class Robot extends OpModeRobot {
+
+    public final IntakeSubsystem intake = new IntakeSubsystem();
+    public final XboxController driver = new XboxController(0);
+
+    // Runs every loop, whether the robot is enabled or disabled
+    @Override
+    public void robotPeriodic() {
+        Telemetry.log("Intake/Has Piece", intake.hasPiece());
+    }
+}
+```
+
+### **The OpModes**
+
+Use `DriverTeleop` from [Part 4](#part-4-an-opmode-is-what-the-driver-picks) and `ScorePreloadAuto` from [Part 6](#part-6-a-first-autonomous). **They do not change.** You added a sensor, and only the subsystem had to know how it works.
+
+### **Try This**
+
+1. Make the controller rumble or a light turn on when `hasPiece()` is true.
+2. Add a `@Utility` OpMode that runs the intake slowly so you can test it in the pit.
+3. Add a "hold" mode that runs the motor gently while the robot has a piece. How many `if` statements does it take before the code gets hard to follow? Keep your answer for Level 3.
+
+> **Full project:** [`companion/level-2/IntakeRobot`](https://github.com/CyberCoyotes/Programmers-Handbook/tree/main/companion/level-2/IntakeRobot) and, for this season's FTC robots, [`companion/level-2/IntakeRobotFTC`](https://github.com/CyberCoyotes/Programmers-Handbook/tree/main/companion/level-2/IntakeRobotFTC)
+
+---
+
+## **Current FTC Season**
+
+This season's FTC robots use a Control Hub and the FTC SDK. The four parts are the same. Three things are different:
+
+- **`hardwareMap`** finds a motor by name instead of by ID number.
+- **`LinearOpMode`** has one method, `runOpMode()`, and you write the loop yourself.
+- **`gamepad1`** is ready to use. You do not create it.
+
+Your files go in `TeamCode/src/main/java/org/firstinspires/ftc/teamcode`, with a `subsystems` folder inside.
+
+### **`IntakeSubsystem.java` (FTC)**
+
+```java
+package org.firstinspires.ftc.teamcode.subsystems;
+
+import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DigitalChannel;
+import com.qualcomm.robotcore.hardware.HardwareMap;
+
+public class IntakeSubsystem {
+
+    private static final double INTAKE_POWER = 0.5;
+    private static final double EJECT_POWER = -0.5;
+
+    private final DcMotor motor;
+    private final DigitalChannel beamBreak;
+
+    public IntakeSubsystem(HardwareMap hardwareMap) {
+        // These names must match the robot configuration on the Driver Hub
+        motor = hardwareMap.get(DcMotor.class, "intake");
+        beamBreak = hardwareMap.get(DigitalChannel.class, "intakeBeam");
+        beamBreak.setMode(DigitalChannel.Mode.INPUT);
+    }
+
+    // --- What the intake can do ---
+    public void intake() {
+        if (hasPiece()) {
+            stop();  // already full, so protect the piece and the motor
+        } else {
+            motor.setPower(INTAKE_POWER);
+        }
+    }
+
+    public void eject() {
+        motor.setPower(EJECT_POWER);
+    }
+
+    public void stop() {
+        motor.setPower(0);
+    }
+
+    // --- What the intake knows ---
+    public boolean hasPiece() {
+        return !beamBreak.getState();  // the sensor reads false when the beam is blocked
+    }
+
+    public boolean noPiece() {
+        return !hasPiece();
     }
 }
 ```
 
 !!! note "Coach"
-    <!-- category: real-robot demo opportunity -->
-    **Open two files side by side: the 200-line monolith and the refactored version.** Ask: "where do you look to change the intake speed?" In the monolith they have to search. In the subsystem class they go straight to `IntakeSubsystem.java`. That 30-second demo makes the case for organization better than any explanation — students who see it usually restructure their own code voluntarily.
+    <!-- category: hardware-specific gotcha -->
+    **Hardware names are case-sensitive and must match exactly.** `"intake"`, `"Intake"`, and `"intake "` are three different names. Check the robot configuration on the Driver Hub together before each session with new students.
 
----
+### **`Robot.java` (FTC)**
 
-## **Capstone: `IntakeSubsystem`**
-
-You've learned hardware control, gamepad input, telemetry, and subsystem classes. Now put them together into a realistic mechanism.
-
-**The task:** Build a single-motor intake that tracks what it is currently doing using a state enum. The capstone shows the progression from "inline if/else" to "method on a subsystem class" — the same progression your real competition code will follow.
-
-**Why a state field matters:** Without one, you lose track of what the intake was doing when the driver releases the button. With one, any part of the code can ask `intake.getState()` and get an honest answer.
-
-### **Step 1 — The naive approach (works, but has limits)**
+The FTC SDK does not come with a `Robot` class, so you write a small one:
 
 ```java
-while (opModeIsActive()) {
-    if (gamepad1.a) {
-        intakeMotor.setPower(1.0);
-    } else if (gamepad1.b) {
-        intakeMotor.setPower(-0.15);  // gentle hold
-    } else {
-        intakeMotor.setPower(0);
-    }
-    telemetry.addData("Power", intakeMotor.getPower());
-    telemetry.update();
-}
-```
+package org.firstinspires.ftc.teamcode;
 
-This works for two states. Add a third state, a "was I holding?" memory, or a second class that needs to know the intake's status — and it falls apart. That is the exact problem Part 3 solves.
-
-### **Step 2 — `IntakeSubsystem.java`**
-
-```java
-package org.firstinspires.ftc.teamcode.Subsystems;
-
-import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.HardwareMap;
-import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
 
-public class IntakeSubsystem {
+public class Robot {
 
-    // The three modes this intake can be in.
-    // An enum keeps states explicit — no more magic numbers or stray booleans.
-    public enum IntakeState {
-        INTAKING,
-        HOLDING,   // slow reverse keeps the game piece from falling out
-        STOPPED
-    }
+    public final IntakeSubsystem intake;
 
-    private final DcMotor motor;
-    private IntakeState state = IntakeState.STOPPED;
-
-    public IntakeSubsystem(HardwareMap hardwareMap) {
-        motor = hardwareMap.get(DcMotor.class, "intake");
-        motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-    }
-
-    // Methods describe robot intent, not hardware action
-    public void intake() { state = IntakeState.INTAKING; }
-    public void hold()   { state = IntakeState.HOLDING;  }
-    public void stop()   { state = IntakeState.STOPPED;  }
-
-    public IntakeState getState() { return state; }
-
-    // Call this once per loop to apply the current state to the hardware
-    public void update() {
-        switch (state) {
-            case INTAKING: motor.setPower(1.0);    break;
-            case HOLDING:  motor.setPower(-0.15);  break;
-            case STOPPED:
-            default:       motor.setPower(0);      break;
-        }
-    }
-
-    public void addTelemetry(Telemetry telemetry) {
-        telemetry.addData("Intake state", state);
-        telemetry.addData("Intake power", motor.getPower());
+    public Robot(HardwareMap hardwareMap) {
+        intake = new IntakeSubsystem(hardwareMap);
     }
 }
 ```
 
-### **Step 3 — Using it in an OpMode**
+### **`DriverTeleOp.java` (FTC)**
 
 ```java
-@TeleOp(name = "Intake Capstone")
-public class IntakeCapstone extends LinearOpMode {
+package org.firstinspires.ftc.teamcode;
 
-    private IntakeSubsystem intake;
+import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+
+@TeleOp(name = "Driver TeleOp")
+public class DriverTeleOp extends LinearOpMode {
 
     @Override
     public void runOpMode() {
-        intake = new IntakeSubsystem(hardwareMap);
-
-        telemetry.addData("Status", "Initialized");
-        telemetry.update();
+        // Runs once, when you press INIT
+        Robot robot = new Robot(hardwareMap);
 
         waitForStart();
 
+        // Runs over and over, from START until STOP
         while (opModeIsActive()) {
-            // Driver input sets the desired state
             if (gamepad1.a) {
-                intake.intake();
+                robot.intake.intake();
             } else if (gamepad1.b) {
-                intake.hold();
-            } else if (gamepad1.x) {
-                intake.stop();
+                robot.intake.eject();
+            } else {
+                robot.intake.stop();
             }
 
-            // update() applies whatever state was last set — even if no button is pressed now
-            intake.update();
-            intake.addTelemetry(telemetry);
+            telemetry.addData("Has Piece", robot.intake.hasPiece());
             telemetry.update();
+        }
+
+        robot.intake.stop();
+    }
+}
+```
+
+!!! note "Coach"
+    <!-- category: common student misconception -->
+    **Two lines get forgotten most.** Without `while (opModeIsActive())`, the code reads the gamepad once and the program ends. Without `telemetry.update()`, the Driver Hub shows nothing, and students think the sensor is broken. Ask, "How many times does this line run?" before you point at the fix.
+
+### **`ScorePreloadAuto.java` (FTC)**
+
+```java
+package org.firstinspires.ftc.teamcode;
+
+import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.util.ElapsedTime;
+
+@Autonomous(name = "Score Preload")
+public class ScorePreloadAuto extends LinearOpMode {
+
+    private static final double EJECT_SECONDS = 1.0;
+
+    @Override
+    public void runOpMode() {
+        Robot robot = new Robot(hardwareMap);
+        ElapsedTime timer = new ElapsedTime();
+
+        waitForStart();
+        timer.reset();
+
+        while (opModeIsActive()) {
+            if (timer.seconds() >= EJECT_SECONDS) {
+                robot.intake.stop();
+            } else {
+                robot.intake.eject();
+            }
         }
     }
 }
 ```
 
-### **Try This**
+You'll see `sleep(1000)` in many FTC autos. It works in a `LinearOpMode`, but nothing else in your loop can run while it waits. The timer version keeps the loop going, and it is the version that carries over to WPILib.
 
-1. Add a fourth state: `SLOW_INTAKE` that runs the motor at 40% power. Bind it to `gamepad1.y`.
-2. Add a servo to the subsystem that opens a gate when `INTAKING` and closes it otherwise.
-3. Print a warning in telemetry if the motor power is non-zero but `getState()` returns `STOPPED` — that would indicate a bug.
+### **Driving**
 
-> **Full project:** [`companion/level-2/IntakeSubsystem`](https://github.com/CyberCoyotes/Programmers-Handbook/tree/main/companion/level-2/IntakeSubsystem)
+Declare `leftMotor` and `rightMotor`, get them from the `hardwareMap`, and reverse one side with `setDirection`. Then put this inside the loop:
+
+```java
+// Arcade drive: left stick drives, right stick turns
+double drive = -gamepad1.left_stick_y;  // forward is negative, so flip it
+double turn = gamepad1.right_stick_x;
+
+leftMotor.setPower(drive + turn);
+rightMotor.setPower(drive - turn);
+```
+
+### **FTC Quick Reference**
+
+```java
+// Motors
+motor.setPower(0.5);    // -1.0 to 1.0
+motor.setDirection(DcMotor.Direction.REVERSE);
+motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+
+// Servos
+Servo servo = hardwareMap.get(Servo.class, "claw");
+servo.setPosition(0.5); // 0.0 to 1.0
+
+// Gamepad
+gamepad1.a              // true or false
+gamepad1.left_stick_y   // -1 to 1, forward is negative
+gamepad1.left_trigger   // 0 to 1
+gamepad1.dpad_up        // true or false
+
+// Telemetry
+telemetry.addData("Label", value);
+telemetry.update();     // sends it to the screen
+```
+
+---
+
+## **Same Job, Different Names**
+
+You'll meet three ways to run robot code. They do the same jobs at the same moments:
+
+| Moment | OpMode (WPILib 2027) | `TimedRobot` (Baby Taz, 2026) | `LinearOpMode` (FTC SDK) |
+| :---- | :---- | :---- | :---- |
+| Create the hardware | Fields in `Robot` | Fields in `Robot` | First lines of `runOpMode()` |
+| The mode begins | `start()` | `teleopInit()` | After `waitForStart()` |
+| Every loop | `periodic()` | `teleopPeriodic()` | Inside `while (opModeIsActive())` |
+| The mode ends | `end()` | `teleopExit()` | After the `while` loop |
+
+`TimedRobot` is still supported in 2027, where `teleopInit()` becomes `teleopStart()` and `teleopExit()` becomes `teleopEnd()`. It is also what WPILib's command-based templates use, so you'll see it in Level 4.
 
 ---
 
@@ -616,86 +719,76 @@ public class IntakeCapstone extends LinearOpMode {
 
 Before moving on, you should be able to:
 
-- [ ] Create a new OpMode with the correct annotations  
-- [ ] Initialize motors and servos from the hardware map  
-- [ ] Read gamepad inputs (joysticks, buttons, triggers)  
-- [ ] Control motors based on joystick input  
-- [ ] Control servos based on button input  
-- [ ] Display information using telemetry  
-- [ ] Create a basic time-based autonomous  
-- [ ] Create helper methods to organize your code  
-- [ ] Create a simple subsystem class
-
----
-
-## **What's Next?**
-
-The code you've written in this level works. It will also start to break down as your robot gets more complex — more mechanisms, more modes, more buttons. You've already seen a hint of this in the capstone: the inline if/else approach has limits.
-
-Level 3 is the direct answer. Here is how each Level 2 concept maps forward:
-
-| Level 2 concept | Level 3 application |
-|---|---|
-| `if/else` on button presses | State machine: enum field + `update()` method replaces tangled conditionals |
-| Subsystem class with `intake()`, `stop()` | Subsystem with a `state` field — methods set state, `periodic()` applies it |
-| Multiple boolean flags tracking status | Single enum that makes illegal states impossible to represent |
-| Helper methods in an OpMode | Command-shaped methods on subsystem classes (preview of Level 4) |
-
-**Continue to Level 3: Advanced FTC Patterns** — state machines, subsystem architecture, and the patterns that keep competition code readable under pressure.
-
-When you eventually move to FRC, **Level 4: FRC Basics** will show you how everything you learned here translates directly into the Command-Based framework.
+- [ ] Name the four parts of a robot program and the job of each one  
+- [ ] Write a subsystem with a private motor and methods named for what the robot does  
+- [ ] Explain why `Robot` creates each subsystem only once  
+- [ ] Write a teleop OpMode that reads a button and calls a subsystem  
+- [ ] Explain why `periodic()` must never wait  
+- [ ] Write a helper method such as `hasPiece()`  
+- [ ] Use a timer in an autonomous mode without `sleep()`  
+- [ ] Show a sensor value with telemetry
 
 ---
 
 ## **Quick Reference**
 
-### **OpMode Template**
+### **Subsystem Template**
 
 ```java
-@TeleOp(name = "Name Here")
-public class MyOpMode extends LinearOpMode {
-    private DcMotor motor;
-    
-    @Override
-    public void runOpMode() {
-        motor = hardwareMap.get(DcMotor.class, "name");
-        
-        waitForStart();
-        
-        while (opModeIsActive()) {
-            // Your code here
-        }
+public class MySubsystem {
+    private final CANBus canBus = new CANBus(CANPort.CAN_S2);
+    private final TalonFX motor = new TalonFX(MOTOR_ID, canBus);
+
+    public void doTheThing() {
+        motor.setThrottle(THING_THROTTLE);
+    }
+
+    public void stop() {
+        motor.setThrottle(0);
     }
 }
 ```
 
-### **Motor Control**
+### **OpMode Template**
 
 ```java
-motor.setPower(0.5);     // 50% forward
-motor.setPower(-0.5);    // 50% backward
-motor.setPower(0);       // Stop
+@Teleop(name = "Name Here")
+public class MyTeleop extends PeriodicOpMode {
+    private final Robot robot;
+
+    public MyTeleop(Robot robot) {
+        this.robot = robot;
+    }
+
+    @Override
+    public void start() { }     // once, when enabled
+
+    @Override
+    public void periodic() { }  // every 20 ms while enabled
+
+    @Override
+    public void end() { }       // once, when disabled
+}
 ```
 
-### **Servo Control**
+### **Timer**
 
 ```java
-servo.setPosition(0.0);  // One end
-servo.setPosition(1.0);  // Other end
+timer.restart();
+timer.hasElapsed(1.0)   // true after one second
 ```
 
-### **Gamepad**
+---
 
-```java
-gamepad1.left_stick_y    // -1 to 1 (inverted!)
-gamepad1.right_stick_x   // -1 to 1
-gamepad1.a               // true/false
-gamepad1.left_trigger    // 0 to 1
-```
+## **What's Next?**
 
-### **Telemetry**
+`hasPiece()` is one true-or-false question, and it works well. Most robots grow past that. Soon you want `isHolding`, `isScoring`, and `isJammed`, and they start to disagree with each other. Level 3 solves that problem.
 
-```java
-telemetry.addData("Label", value);
-telemetry.update();  // Don't forget this!
-```
+| What you built in Level 2 | What it becomes in Level 3 |
+|---|---|
+| `if/else` on buttons | Requests, such as `requestIntake()` |
+| `hasPiece()` | The signal that moves the intake from one state to the next |
+| Several booleans | One enum, so the robot is always in exactly one state |
+| A timed auto | An auto that moves on when a sensor says it is ready |
+
+**Continue to [Level 3: State Machines](guide-to-java-level-3.md).** After that, [Level 4](guide-to-java-level-4.md) turns these same subsystems into command-based code.

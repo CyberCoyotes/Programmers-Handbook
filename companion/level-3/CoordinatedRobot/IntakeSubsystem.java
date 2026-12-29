@@ -1,36 +1,84 @@
-// Level 3 capstone — multi-subsystem coordination, FTC SDK.
-// See: docs/source/guide-to-java-level-3.md — Capstone: Intake + Arm Coordination
+package frc.robot.subsystems;
 
-package org.firstinspires.ftc.teamcode.subsystems;
-
-import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.ctre.phoenix6.CANBus;
+import com.ctre.phoenix6.hardware.TalonFX;
+import org.wpilib.hardware.bus.CANPort;
+import org.wpilib.hardware.discrete.DigitalInput;
 
 public class IntakeSubsystem {
 
-    public enum State { IDLE, INTAKING, HOLDING }
-
-    private final DcMotor motor;
-    private State state = State.IDLE;
-
-    public IntakeSubsystem(HardwareMap hardwareMap) {
-        motor = hardwareMap.get(DcMotor.class, "intake");
-        motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+    public enum IntakeState {
+        IDLE,       // motor off
+        INTAKING,   // pulling a piece in
+        HOLDING,    // piece secured, gentle grip
+        SCORING     // pushing the piece out
     }
 
-    public void startIntaking() { state = State.INTAKING; }
-    public void hold()          { state = State.HOLDING;  }
-    public void stop()          { state = State.IDLE;     }
+    private static final int MOTOR_ID = 20;          // match Tuner X
+    private static final int BEAM_BREAK_PORT = 0;
+    private static final double INTAKE_THROTTLE = 0.5;
+    private static final double HOLD_THROTTLE = 0.05;
+    private static final double SCORE_THROTTLE = -0.5;
 
-    public State getState()    { return state; }
-    public boolean isHolding() { return state == State.HOLDING; }
+    private final CANBus canBus = new CANBus(CANPort.CAN_S2);
+    private final TalonFX motor = new TalonFX(MOTOR_ID, canBus);
+    private final DigitalInput beamBreak = new DigitalInput(BEAM_BREAK_PORT);
 
+    private IntakeState currentState = IntakeState.IDLE;
+
+    // --- Requests: ask for a change ---
+    public void requestIntake() {
+        if (currentState == IntakeState.IDLE) {
+            currentState = IntakeState.INTAKING;
+        }
+    }
+
+    public void requestScore() {
+        if (currentState == IntakeState.HOLDING) {
+            currentState = IntakeState.SCORING;
+        }
+    }
+
+    public void requestIdle() {
+        currentState = IntakeState.IDLE;
+    }
+
+    // --- Questions: ask what is happening ---
+    public IntakeState getState() {
+        return currentState;
+    }
+
+    public boolean hasPiece() {
+        return !beamBreak.get();  // the sensor reads false when the beam is blocked
+    }
+
+    // --- Call once per loop: run the current state ---
     public void update() {
-        switch (state) {
-            case INTAKING: motor.setPower(1.0);   break;
-            case HOLDING:  motor.setPower(0.15);  break;
+        switch (currentState) {
             case IDLE:
-            default:       motor.setPower(0);     break;
+                motor.setThrottle(0);
+                break;
+
+            case INTAKING:
+                motor.setThrottle(INTAKE_THROTTLE);
+                if (hasPiece()) {
+                    currentState = IntakeState.HOLDING;
+                }
+                break;
+
+            case HOLDING:
+                motor.setThrottle(HOLD_THROTTLE);
+                if (!hasPiece()) {
+                    currentState = IntakeState.IDLE;  // we dropped it
+                }
+                break;
+
+            case SCORING:
+                motor.setThrottle(SCORE_THROTTLE);
+                if (!hasPiece()) {
+                    currentState = IntakeState.IDLE;
+                }
+                break;
         }
     }
 }
